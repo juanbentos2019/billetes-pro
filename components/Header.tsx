@@ -36,16 +36,6 @@ export default function Header() {
                   Billetes
                 </Link>
               </li>
-              <li>
-                <Link href="/nosotros" className="text-slate-300 hover:text-white transition font-medium">
-                  Nosotros
-                </Link>
-              </li>
-              <li>
-                <Link href="/noticias" className="text-slate-300 hover:text-white transition font-medium">
-                  Noticias
-                </Link>
-              </li>
               {session && session.user?.id && (
                 <>
                   <li className="flex items-center text-sm font-medium text-slate-300 bg-slate-700/50 px-3 py-1.5 rounded-full border border-slate-600/50">
@@ -114,16 +104,6 @@ export default function Header() {
           <li>
             <Link href="/" className="block py-2 text-white hover:text-primary transition-colors" onClick={() => setIsMenuOpen(false)}>
               Billetes
-            </Link>
-          </li>
-          <li>
-            <Link href="/nosotros" className="block py-2 text-white hover:text-primary transition-colors" onClick={() => setIsMenuOpen(false)}>
-              Nosotros
-            </Link>
-          </li>
-          <li>
-            <Link href="/noticias" className="block py-2 text-white hover:text-primary transition-colors" onClick={() => setIsMenuOpen(false)}>
-              Noticias
             </Link>
           </li>
           {session && session.user?.id && (
