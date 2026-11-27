@@ -1,4 +1,4 @@
-import { todosLosBilletes } from './billetes-data/index';
+
 
 // Mapeo completo de nombres de países de inglés a español
 export const nombresPaisesCompleto: Record<string, string> = {
@@ -225,4 +225,4 @@ export const nombresPaisesCompleto: Record<string, string> = {
 };
 
 // Lista generada automáticamente a partir de los datos reales de billetes
-export const paisesConBilletes = Object.keys(todosLosBilletes);
+

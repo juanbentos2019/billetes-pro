@@ -1,33 +1,69 @@
 'use client';
 
-import { nombresPaises } from "@/lib/constants";
+import Image from 'next/image';
+import { nombresPaises, codigosPaises, codigosMoneda } from '@/lib/constants';
 
 interface Props {
   pais: string | null;
   onScrollClick: () => void;
+  onClose: () => void;
 }
 
-export default function InfoBoxMapa({ pais, onScrollClick }: Props) {
+export default function InfoBoxMapa({ pais, onScrollClick, onClose }: Props) {
   if (!pais) {
     return null;
   }
 
+  const nombre = nombresPaises[pais] || pais;
+  const codigoBandera = codigosPaises[pais];
+  const moneda = codigosMoneda[pais];
+
   return (
-    // ***** INICIO DE LA SOLUCIÓN *****
-    // Se ha cambiado el método de centrado horizontal para móviles.
-    <div className="absolute 
-                   top-1/2 left-0 right-0 mx-auto -translate-y-1/2 w-4/5 max-w-xs 
-                   sm:top-3 sm:right-3 sm:left-auto sm:w-52 sm:translate-x-0
-                   bg-slate-800/90 backdrop-blur-sm border border-slate-700 rounded-lg p-3 shadow-xl z-[1000] animate-fade-in-scale">
-      {/* ***** FIN DE LA SOLUCIÓN ***** */}
-      <h3 className="text-base font-bold text-white mb-2 truncate text-center" title={nombresPaises[pais] || pais}>
-        {nombresPaises[pais] || pais}
-      </h3>
+    <div
+      role="region"
+      aria-label={`País seleccionado: ${nombre}`}
+      className="absolute bottom-3 inset-x-3 mx-auto max-w-sm sm:bottom-auto sm:top-3 sm:right-3 sm:left-auto sm:mx-0 sm:w-64 bg-slate-800/95 backdrop-blur-md border border-slate-600/80 rounded-xl p-3.5 shadow-2xl z-[1000] animate-fade-in-scale"
+    >
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <div className="flex items-center gap-2.5 min-w-0">
+          {codigoBandera && (
+            <Image
+              src={`https://flagcdn.com/w40/${codigoBandera.toLowerCase()}.png`}
+              alt={`Bandera de ${nombre}`}
+              width={32}
+              height={22}
+              className="rounded-sm shadow shrink-0 object-cover"
+            />
+          )}
+          <div className="min-w-0">
+            <h3 className="text-sm sm:text-base font-bold text-white truncate" title={nombre}>
+              {nombre}
+            </h3>
+            {moneda && (
+              <span className="inline-block text-[11px] font-semibold tracking-wide text-emerald-300 bg-emerald-500/15 border border-emerald-500/30 px-1.5 py-0.5 rounded mt-0.5">
+                Moneda: {moneda}
+              </span>
+            )}
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Cerrar selección de país"
+          title="Deseleccionar país"
+          className="text-slate-400 hover:text-white hover:bg-slate-700/80 rounded-md p-1 transition-colors shrink-0 leading-none"
+        >
+          ✕
+        </button>
+      </div>
+
       <button
+        type="button"
         onClick={onScrollClick}
-        className="w-full px-3 py-1.5 bg-primary hover:bg-indigo-500 text-white font-semibold rounded-lg transition-colors text-sm"
+        className="w-full px-3 py-2 bg-primary hover:bg-indigo-500 text-white font-semibold rounded-lg transition-colors text-sm flex items-center justify-center gap-1.5"
       >
-        Ver Billetes
+        <span>Ver Billetes</span>
+        <span aria-hidden="true">↓</span>
       </button>
     </div>
   );

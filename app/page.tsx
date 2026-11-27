@@ -27,6 +27,7 @@ function getCatalogStats() {
 export default async function Home() {
   const session = await getServerSession(authOptions);
   const stats = getCatalogStats();
+  const paisesConBilletes = Object.keys(todosLosBilletes);
 
   // Si el usuario es ADMIN_EMPRESA, mostramos un aviso con acceso rápido al panel
   if (session && !session.error && session.user?.role === "ADMIN_EMPRESA") {
@@ -53,5 +54,5 @@ export default async function Home() {
     );
   }
 
-  return <HomeClient stats={stats} />;
+  return <HomeClient stats={stats} paisesConBilletes={paisesConBilletes} />;
 }

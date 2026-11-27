@@ -18,9 +18,10 @@ interface HomeClientProps {
         totalBilletes: number;
         monedasUnicas: number;
     };
+    paisesConBilletes: string[];
 }
 
-export default function HomeClient({ stats }: HomeClientProps) {
+export default function HomeClient({ stats, paisesConBilletes }: HomeClientProps) {
     const [paisSeleccionado, setPaisSeleccionado] = useState<string>('');
 
     const handleScrollToBilletes = () => {
@@ -47,12 +48,18 @@ export default function HomeClient({ stats }: HomeClientProps) {
                     </h2>
                     <div className="relative">
                         <MapaMundial
+                            paisesConBilletes={paisesConBilletes}
                             onPaisSeleccionado={setPaisSeleccionado}
                             paisSeleccionado={paisSeleccionado}
+                            onPaisDobleClick={(pais) => {
+                                setPaisSeleccionado(pais);
+                                handleScrollToBilletes();
+                            }}
                         />
                         <InfoBoxMapa
                             pais={paisSeleccionado}
                             onScrollClick={handleScrollToBilletes}
+                            onClose={() => setPaisSeleccionado('')}
                         />
                     </div>
                 </div>
