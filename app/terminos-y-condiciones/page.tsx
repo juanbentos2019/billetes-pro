@@ -1,5 +1,6 @@
 // app/terminos-y-condiciones/page.tsx
 import { Metadata } from 'next';
+import Link from 'next/link';
 
 export const metadata: Metadata = {
   title: 'Términos y Condiciones - Billetes del Mundo',
@@ -54,12 +55,12 @@ export default function TerminosYCondicionesPage() {
 
           <h2 className="text-2xl font-semibold text-primary mt-8">7. Ley Aplicable</h2>
           <p>
-            Estos términos y condiciones se regirán e interpretarán de acuerdo con las leyes de [Tu País/Jurisdicción], sin dar efecto a ningún principio de conflicto de leyes.
+            Estos términos y condiciones se regirán e interpretarán de acuerdo con las leyes aplicables de nuestra jurisdicción, sin dar efecto a ningún principio de conflicto de leyes.
           </p>
 
           <h2 className="text-2xl font-semibold text-primary mt-8">8. Contacto</h2>
           <p>
-            Si tienes alguna pregunta sobre estos Términos y Condiciones, puedes contactarnos a través de nuestra página de <a href="/contacto" className="text-primary hover:underline">Contacto</a>.
+            Si tienes alguna pregunta sobre estos Términos y Condiciones, puedes contactarnos a través de nuestra página de <Link href="/soporte" className="text-primary hover:underline">Soporte</Link>.
           </p>
         </div>
       </div>

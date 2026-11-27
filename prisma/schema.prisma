@@ -33,6 +33,7 @@ model Empresa {
   // Relaciones
   usuarios User[]
   tickets  Ticket[]
+  apiKeys  ApiKey[]
 }
 
 model User {
@@ -140,3 +141,19 @@ model CorporateLead {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// API Keys para consumo externo de la API pública de billetes
+model ApiKey {
+  id         String    @id @default(cuid())
+  label      String    // Nombre descriptivo, ej: "Mi Widget Web"
+  keyHash    String    @unique // SHA-256 del token real (nunca se guarda plain)
+  keyPrefix  String    // Primeros chars del token para identificación visual
+  activo     Boolean   @default(true)
+  lastUsedAt DateTime?
+
+  empresaId String
+  empresa   Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+}
+

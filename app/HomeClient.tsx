@@ -7,12 +7,20 @@ import Hero from '@/components/Hero';
 import BilleteSelector from '@/components/BilleteSelector';
 import InfoBoxMapa from '@/components/InfoBoxMapa';
 
-const MapaMundial = dynamic(() => import('@/components/MapaMundialWrapper'), {
+const MapaMundial = dynamic(() => import('@/components/MapaMundialClient'), {
     ssr: false,
     loading: () => <div className="h-[600px] w-full bg-slate-800 animate-pulse rounded-lg" />
 });
 
-export default function HomeClient() {
+interface HomeClientProps {
+    stats: {
+        totalPaises: number;
+        totalBilletes: number;
+        monedasUnicas: number;
+    };
+}
+
+export default function HomeClient({ stats }: HomeClientProps) {
     const [paisSeleccionado, setPaisSeleccionado] = useState<string>('');
 
     const handleScrollToBilletes = () => {
@@ -20,14 +28,18 @@ export default function HomeClient() {
     };
 
     return (
-        <main>
-            <section className="scroll-snap-start">
-                <Hero />
+        <div>
+            <section>
+                <Hero
+                    totalPaises={stats.totalPaises}
+                    totalBilletes={stats.totalBilletes}
+                    monedasUnicas={stats.monedasUnicas}
+                />
             </section>
 
             <section
                 id="mapa-section"
-                className="py-12 bg-slate-900 scroll-snap-start min-h-screen flex flex-col justify-center"
+                className="py-12 bg-slate-900 min-h-screen flex flex-col justify-center"
             >
                 <div className="container mx-auto px-4">
                     <h2 className="text-3xl font-bold text-center mb-8 text-primary">
@@ -48,7 +60,7 @@ export default function HomeClient() {
 
             <section
                 id="billetes-section"
-                className="py-12 bg-slate-800 scroll-snap-start flex flex-col justify-center"
+                className="py-12 bg-slate-800 flex flex-col justify-center"
             >
                 <div className="container mx-auto px-4">
                     <BilleteSelector
@@ -57,6 +69,6 @@ export default function HomeClient() {
                     />
                 </div>
             </section>
-        </main>
+        </div>
     );
 }

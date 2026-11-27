@@ -1,0 +1,87 @@
+import prisma from '@/lib/prisma';
+import { todosLosBilletes } from '@/lib/billetes-data/index';
+import type { Billete } from '@/types/billetes';
+
+const paisKeyLookup = new Map<string, string>();
+for (const key of Object.keys(todosLosBilletes)) {
+    paisKeyLookup.set(key.toLowerCase(), key);
+}
+
+export function resolvePaisKey(rawPais: string): string | null {
+    const decoded = decodeURIComponent(rawPais).trim();
+    if (todosLosBilletes[decoded]) return decoded;
+    return paisKeyLookup.get(decoded.toLowerCase()) ?? null;
+}
+
+export async function getBilletesForPais(
+    paisKey: string,
+    includeHidden = false
+): Promise<Billete[]> {
+    const billetesBase = todosLosBilletes[paisKey] || [];
+    if (billetesBase.length === 0) return [];
+
+    try {
+        const [billetesOcultos, infoBilletes] = await Promise.all([
+            prisma.billeteOculto.findMany({ where: { pais: paisKey } }),
+            prisma.billeteInfo.findMany({ where: { pais: paisKey } }),
+        ]);
+
+        if (billetesOcultos.length === 0 && infoBilletes.length === 0) {
+            return billetesBase;
+        }
+
+        const hiddenSignatures = new Set(
+            billetesOcultos.map((b) => `${b.denominacion}|||${b.anioEmision}`)
+        );
+
+        const infoMap = new Map<string, (typeof infoBilletes)[number]>();
+        for (const info of infoBilletes) {
+            infoMap.set(`${info.denominacion}|||${info.anioEmision}`, info);
+        }
+
+        const billetesProcesados: Billete[] = [];
+
+        for (const billete of billetesBase) {
+            const versionesProcesadas = billete.versiones.map((version) => {
+                const signature = `${billete.denominacion}|||${version.anioEmision}`;
+                const isHidden = hiddenSignatures.has(signature);
+                const infoAdicional = infoMap.get(signature);
+
+                const versionModificada = { ...version };
+                if (isHidden) {
+                    versionModificada.isHidden = true;
+                }
+                if (infoAdicional) {
+                    versionModificada.infoSec = {
+                        titulo: infoAdicional.titulo,
+                        contenido: infoAdicional.contenido ?? undefined,
+                        detalles: Array.isArray(infoAdicional.detalles)
+                            ? (infoAdicional.detalles as { imagen: string; texto: string }[])
+                            : [],
+                    };
+                }
+                return versionModificada;
+            });
+
+            if (includeHidden) {
+                billetesProcesados.push({
+                    ...billete,
+                    versiones: versionesProcesadas,
+                });
+            } else {
+                const versionesPublicas = versionesProcesadas.filter((v) => !v.isHidden);
+                if (versionesPublicas.length > 0) {
+                    billetesProcesados.push({
+                        ...billete,
+                        versiones: versionesPublicas,
+                    });
+                }
+            }
+        }
+
+        return billetesProcesados;
+    } catch (e) {
+        console.error('Error al procesar visibilidad e info extra de billetes', e);
+        return billetesBase;
+    }
+}

@@ -280,35 +280,35 @@ export const billetesMedioOrienteAsia: Record<string, Billete[]> = {
     {
       denominacion: '1 Dinar',
       versiones: [
-        { anioEmision: '2022', imagenFrente: '//billetes/jordania/webp/jordania_1dinar_frente_2022.webp', imagenDorso: '//billetes/jordania/webp/jordania_1dinar_dorso2022.webp' }
+        { anioEmision: '2022', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_1dinar_frente_2022.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_1dinar_dorso2022.webp' }
       ]
 
     },
     {
       denominacion: '5 Dinar',
       versiones: [
-        { anioEmision: '2023', imagenFrente: '//billetes/jordania/webp/jordania_5dinar_frente_2023.webp', imagenDorso: '//billetes/jordania/webp/jordania_5dinar_dorso2023.webp' }
+        { anioEmision: '2023', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_5dinar_frente_2023.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_5dinar_dorso2023.webp' }
       ]
 
     },
     {
       denominacion: '10 Dinar',
       versiones: [
-        { anioEmision: '2023', imagenFrente: '//billetes/jordania/webp/jordania_10dinar_frente_2023.webp', imagenDorso: '//billetes/jordania/webp/jordania_10dinar_dorso2023.webp' }
+        { anioEmision: '2023', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_10dinar_frente_2023.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_10dinar_dorso2023.webp' }
       ]
 
     },
     {
       denominacion: '20 Dinar',
       versiones: [
-        { anioEmision: '2023', imagenFrente: '//billetes/jordania/webp/jordania_20dinar_frente_2023.webp', imagenDorso: '//billetes/jordania/webp/jordania_20dinar_dorso2023.webp' }
+        { anioEmision: '2023', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_20dinar_frente_2023.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_20dinar_dorso2023.webp' }
       ]
 
     },
     {
       denominacion: '50 Dinar',
       versiones: [
-        { anioEmision: '2023', imagenFrente: '//billetes/jordania/webp/jordania_50dinar_frente_2023.webp', imagenDorso: '//billetes/jordania/webp/jordania_50dinar_dorso2023.webp' }
+        { anioEmision: '2023', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_50dinar_frente_2023.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/jordania/webp/jordania_50dinar_dorso2023.webp' }
       ]
 
     },
@@ -325,35 +325,35 @@ export const billetesMedioOrienteAsia: Record<string, Billete[]> = {
     {
       denominacion: '1/2 Dinar',
       versiones: [
-        { anioEmision: '2014', imagenFrente: '//billetes/kuwait/webp/kuwait_05dinar_frente_2014.webp', imagenDorso: '//billetes/kuwait/webp/kuwait_05dinar_dorso2014.webp' }
+        { anioEmision: '2014', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_05dinar_frente_2014.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_05dinar_dorso2014.webp' }
       ]
 
     },
     {
       denominacion: '1 Dinar',
       versiones: [
-        { anioEmision: '2014', imagenFrente: '//billetes/kuwait/webp/kuwait_1dinar_frente_2014.webp', imagenDorso: '//billetes/kuwait/webp/kuwait_1dinar_dorso2014.webp' }
+        { anioEmision: '2014', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_1dinar_frente_2014.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_1dinar_dorso2014.webp' }
       ]
 
     },
     {
       denominacion: '5 Dinar',
       versiones: [
-        { anioEmision: '2014', imagenFrente: '//billetes/kuwait/webp/kuwait_5dinar_frente_2014.webp', imagenDorso: '//billetes/kuwait/webp/kuwait_5dinar_dorso2014.webp' }
+        { anioEmision: '2014', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_5dinar_frente_2014.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_5dinar_dorso2014.webp' }
       ]
 
     },
     {
       denominacion: '10 Dinar',
       versiones: [
-        { anioEmision: '2014', imagenFrente: '//billetes/kuwait/webp/kuwait_10dinar_frente_2014.webp', imagenDorso: '//billetes/kuwait/webp/kuwait_10dinar_dorso2014.webp' }
+        { anioEmision: '2014', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_10dinar_frente_2014.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_10dinar_dorso2014.webp' }
       ]
 
     },
     {
       denominacion: '20 Dinar',
       versiones: [
-        { anioEmision: '2014', imagenFrente: '//billetes/kuwait/webp/kuwait_20dinar_frente_2014.webp', imagenDorso: '//billetes/kuwait/webp/kuwait_20dinar_dorso2014.webp' }
+        { anioEmision: '2014', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_20dinar_frente_2014.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/kuwait/webp/kuwait_20dinar_dorso2014.webp' }
       ]
 
     },

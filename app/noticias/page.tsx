@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import prisma from '@/lib/prisma';
-import Image from 'next/image';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata = {
-    title: 'Noticias Numismáticas | Billetes Next',
+    title: 'Noticias Numismáticas | Billetes del Mundo',
     description: 'Manténgase al día con las últimas noticias del mercado de divisas y numismática internacional.',
 };
 
 export default async function NoticiasPage() {
-    // @ts-ignore
     const posts = await prisma.post.findMany({
         where: { published: true },
         orderBy: { createdAt: 'desc' },
@@ -16,12 +16,12 @@ export default async function NoticiasPage() {
     });
 
     return (
-        <main className="min-h-screen bg-slate-900 py-20 px-4 mt-16">
+        <div className="min-h-screen bg-slate-900 py-16 px-4">
             <div className="container mx-auto max-w-6xl">
                 <div className="text-center mb-16">
                     <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">Blog y Noticias Numismáticas</h1>
                     <p className="text-slate-400 text-lg max-w-2xl mx-auto">
-                        Actualizaciones del mercado internacional de divisas, nuevos sistemas antihurtos, emisión de nuevos billetes y análisis directo para empresas de cambio.
+                        Actualizaciones del mercado internacional de divisas, nuevos sistemas antihurtos, emisión de nuevos billetes y análisis del sector.
                     </p>
                 </div>
 
@@ -31,7 +31,7 @@ export default async function NoticiasPage() {
                     </div>
                 ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                        {posts.map((post: any) => (
+                        {posts.map((post) => (
                             <Link key={post.id} href={`/noticias/${post.slug}`} className="group block h-full">
                                 <article className="bg-slate-800 rounded-2xl overflow-hidden border border-slate-700 hover:border-primary/50 transition duration-300 h-full flex flex-col shadow-xl hover:shadow-2xl hover:-translate-y-1">
                                     {post.imageUrl ? (
@@ -50,7 +50,7 @@ export default async function NoticiasPage() {
                                     )}
                                     <div className="p-6 flex-1 flex flex-col">
                                         <div className="flex items-center justify-between text-xs text-slate-400 mb-3">
-                                            <span>{new Date(post.createdAt).toLocaleDateString()}</span>
+                                            <span>{new Date(post.createdAt).toLocaleDateString('es-ES')}</span>
                                             <span className="bg-primary/20 text-primary px-2 py-1 rounded-full font-semibold">Numismática</span>
                                         </div>
                                         <h2 className="text-xl font-bold text-white mb-3 group-hover:text-primary transition-colors line-clamp-2">
@@ -70,6 +70,6 @@ export default async function NoticiasPage() {
                     </div>
                 )}
             </div>
-        </main>
+        </div>
     );
 }

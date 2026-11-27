@@ -10,7 +10,7 @@ import BilleteModal from './BilleteModal';
 import BilleteInfoModal from './BilleteInfoModal';
 import ImageZoomModal from './ImageZoomModal';
 import { useCurrencyConverter } from '@/hooks/useCurrencyConverter';
-import { useSession, signIn } from 'next-auth/react';
+import { useSession } from 'next-auth/react';
 
 interface Props {
   paisSeleccionado: string;
@@ -115,7 +115,7 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
     setPaisSeleccionado(favorito.pais);
   };
   const parseDenominacion = (denominacion: string): number => {
-    const match = denominacion.match(/^[0-9.,]+/);
+    const fracMatch = denominacion.match(/^(\d+)\s*\/\s*(\d+)/); if (fracMatch) return parseFloat(fracMatch[1]) / parseFloat(fracMatch[2]); const match = denominacion.match(/^[0-9.,]+/);
     return match ? parseFloat(match[0].replace(/,/g, '')) : 0;
   };
 
@@ -159,7 +159,6 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
     );
   };
 
-  const billetesAMostrar = session ? billetes : billetes.slice(0, 1);
 
   return (
     <div className="space-y-8">
@@ -251,7 +250,7 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
               <div className="space-y-4">
                 <h3 className="text-lg font-semibold">Denominaciones disponibles:</h3>
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                  {billetesAMostrar.map((billete, index) => (
+                  {billetes.map((billete, index) => (
                     <button
                       key={index}
                       onClick={() => seleccionarBillete(billete)}
@@ -269,17 +268,6 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                     </button>
                   ))}
                 </div>
-                {!session && billetes.length > 1 && (
-                  <div className="mt-4 text-center p-4 bg-slate-700/50 rounded-lg border border-slate-600">
-                    <p className="mb-2 font-medium">🔒 Para ver todas las denominaciones, inicia sesión con tu usuario de la empresa.</p>
-                    <button
-                      onClick={() => signIn()}
-                      className="py-2 px-6 bg-primary hover:bg-primary/90 text-white rounded-md transition-colors font-semibold"
-                    >
-                      Iniciar Sesión Segura
-                    </button>
-                  </div>
-                )}
               </div>
             ) : (
               <p className="text-gray-400 text-center py-8">
@@ -548,7 +536,7 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                                 }}
                               >
                                 <Image
-                                  src={detalle.imagen}
+                                  src={detalle.imagen} unoptimized={detalle.imagen.startsWith('http')}
                                   alt={`Detalle de seguridad ${idx + 1}`}
                                   fill
                                   sizes="(max-width: 768px) 100vw, 40vw"

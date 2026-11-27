@@ -23,7 +23,7 @@
   */
   html {
     scrollbar-gutter: stable;
-    scroll-snap-type: y mandatory;
+    /* scroll-snap-type removido de html para no interferir en otras páginas */
   }
   /* ===== FIN DE LA SOLUCIÓN ===== */
 
@@ -74,7 +74,7 @@
 /* == 3. ESTILOS ESPECÍFICOS         == */
 /* ================================== */
 #mapa-mundial {
-  @apply h-[700px] w-full rounded-lg shadow-lg border border-slate-700/50;
+  @apply h-[600px] w-full rounded-lg shadow-lg border border-slate-700/50;
 }
 
 /* ================================== */

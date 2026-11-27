@@ -56,10 +56,10 @@ export default function RootLayout({
       */}
       <body className={poppins.className}>
         <Providers>
-          <ExpirationAlert />
           <Header />
           <ImpersonationBanner />
           <main className="pt-16">
+            <ExpirationAlert />
             {children}
           </main>
           <Footer />

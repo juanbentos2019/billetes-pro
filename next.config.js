@@ -1,7 +1,6 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
-    // Configuración para permitir imágenes locales y optimización
     remotePatterns: [
       {
         protocol: 'https',
@@ -9,7 +8,7 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'flagcdn.com', // O el hostname de tu API de banderas
+        hostname: 'flagcdn.com',
       },
       {
         protocol: 'https',
@@ -21,15 +20,23 @@ const nextConfig = {
         hostname: 'placehold.co',
       },
     ],
-    formats: ['image/webp'],
+    formats: ['image/avif', 'image/webp'],
   },
-  // Para poder integrarlo como módulo en tu proyecto principal
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || '',
-  // Optimizaciones
   swcMinify: true,
   reactStrictMode: true,
-}
+  async headers() {
+    return [
+      {
+        source: '/(.*)',
+        headers: [
+          { key: 'X-Content-Type-Options', value: 'nosniff' },
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
+        ],
+      },
+    ];
+  },
+};
 
-
-
-module.exports = nextConfig
+module.exports = nextConfig;

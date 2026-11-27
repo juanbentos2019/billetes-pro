@@ -20,56 +20,70 @@ interface Props {
   paisSeleccionado: string;
 }
 
+const PAISES_PEQUENOS = ["Bahamas", "Hong Kong", "Singapur", "Cabo Verde", "Comoros"];
+
+function getFeatureStyle(feature: any, paisSeleccionado: string) {
+  const countryName = feature?.properties?.name;
+  const paisEspanol = nombresPaisesCompleto[countryName] || countryName;
+  const esSeleccionado = paisEspanol === paisSeleccionado;
+
+  if (esSeleccionado) return { fillColor: '#f59e0b', weight: 2, color: 'white', fillOpacity: 0.8 };
+  if (paisesConBilletes.includes(paisEspanol)) return { fillColor: '#10b981', weight: 1, color: '#4f46e5', fillOpacity: 0.5 };
+  return { fillColor: '#6366f1', weight: 1, color: '#4f46e5', fillOpacity: 0.3 };
+}
+
 export default function MapaMundial({ onPaisSeleccionado, paisSeleccionado }: Props) {
   const mapRef = useRef<L.Map | null>(null);
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const geojsonLayerRef = useRef<L.GeoJSON | null>(null);
   const onPaisSeleccionadoRef = useRef(onPaisSeleccionado);
-  const paisesPequenos = ["Bahamas", "Hong Kong", "Singapur", "Cabo Verde", "Comoros"];
+  const paisSeleccionadoRef = useRef(paisSeleccionado);
 
-  // Mantener siempre la referencia actual del callback
   useEffect(() => {
     onPaisSeleccionadoRef.current = onPaisSeleccionado;
   }, [onPaisSeleccionado]);
 
   useEffect(() => {
-    if (mapContainerRef.current && !mapRef.current) {
-      const bounds = L.latLngBounds(L.latLng(-90, -180), L.latLng(90, 180));
+    paisSeleccionadoRef.current = paisSeleccionado;
+  }, [paisSeleccionado]);
 
-      const map = L.map(mapContainerRef.current, {
-        maxBounds: bounds,
-        maxBoundsViscosity: 1.0,
-      });
-
-      const minZoom = map.getBoundsZoom(bounds, true);
-      map.setMinZoom(minZoom);
-      map.setView([20, 0], minZoom);
-
-      mapRef.current = map;
-
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap contributors',
-        noWrap: true,
-      }).addTo(mapRef.current);
-    }
-  }, []);
-
-  // Efecto para dibujar la capa GeoJSON y los marcadores
+  // Inicializar mapa, cargar GeoJSON y limpiar al desmontar
   useEffect(() => {
-    if (!mapRef.current) return;
+    if (!mapContainerRef.current || mapRef.current) return;
 
-    fetch('/data/world.geojson')
-      .then(res => res.json())
-      .then(data => {
+    const bounds = L.latLngBounds(L.latLng(-90, -180), L.latLng(90, 180));
+    const map = L.map(mapContainerRef.current, {
+      maxBounds: bounds,
+      maxBoundsViscosity: 1.0,
+    });
+
+    const minZoom = map.getBoundsZoom(bounds, true);
+    map.setMinZoom(minZoom);
+    map.setView([20, 0], minZoom);
+    mapRef.current = map;
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      noWrap: true,
+    }).addTo(map);
+
+    const controller = new AbortController();
+
+    fetch('/data/world.geojson', { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error('Error al cargar world.geojson');
+        return res.json();
+      })
+      .then((data) => {
         if (!mapRef.current) return;
 
         geojsonLayerRef.current = L.geoJSON(data, {
+          style: (feature) => getFeatureStyle(feature, paisSeleccionadoRef.current),
           onEachFeature: (feature, layer) => {
             const countryName = feature.properties.name;
             const paisEspanol = nombresPaisesCompleto[countryName] || countryName;
             const tieneBilletes = paisesConBilletes.includes(paisEspanol);
-            
-            // Asignamos la etiqueta con el nombre a todos los países
+
             layer.bindTooltip(paisEspanol);
 
             if (tieneBilletes) {
@@ -77,13 +91,11 @@ export default function MapaMundial({ onPaisSeleccionado, paisSeleccionado }: Pr
                 click: () => {
                   onPaisSeleccionadoRef.current(paisEspanol);
                 },
-                // Solo cambiamos el cursor al pasar por encima
                 mouseover: () => {
                   if (mapRef.current) {
                     mapRef.current.getContainer().style.cursor = 'pointer';
                   }
                 },
-                // Lo restauramos al salir
                 mouseout: () => {
                   if (mapRef.current) {
                     mapRef.current.getContainer().style.cursor = '';
@@ -94,9 +106,9 @@ export default function MapaMundial({ onPaisSeleccionado, paisSeleccionado }: Pr
           }
         }).addTo(mapRef.current);
 
-        paisesPequenos.forEach(pais => {
+        PAISES_PEQUENOS.forEach((pais) => {
           const coords = coordenadasPaises[pais];
-          if (coords) {
+          if (coords && mapRef.current) {
             const circleMarker = L.circleMarker([coords.lat, coords.lng], {
               radius: 8,
               fillColor: "#f59e0b",
@@ -105,7 +117,7 @@ export default function MapaMundial({ onPaisSeleccionado, paisSeleccionado }: Pr
               opacity: 1,
               fillOpacity: 0.9,
               pane: 'markerPane'
-            }).addTo(mapRef.current!);
+            }).addTo(mapRef.current);
 
             circleMarker.on({
               click: () => {
@@ -125,7 +137,19 @@ export default function MapaMundial({ onPaisSeleccionado, paisSeleccionado }: Pr
             circleMarker.bindTooltip(pais);
           }
         });
+      })
+      .catch((err) => {
+        if (err?.name !== 'AbortError') {
+          console.error('Error cargando mapa mundial:', err);
+        }
       });
+
+    return () => {
+      controller.abort();
+      geojsonLayerRef.current = null;
+      map.remove();
+      mapRef.current = null;
+    };
   }, []);
 
   // Efecto para manejar el estilo y el vuelo del mapa
@@ -134,15 +158,7 @@ export default function MapaMundial({ onPaisSeleccionado, paisSeleccionado }: Pr
     const layer = geojsonLayerRef.current;
     if (!map || !layer) return;
 
-    layer.setStyle((feature) => {
-      const countryName = feature?.properties.name;
-      const paisEspanol = nombresPaisesCompleto[countryName] || countryName;
-      const esSeleccionado = paisEspanol === paisSeleccionado;
-
-      if (esSeleccionado) return { fillColor: '#f59e0b', weight: 2, color: 'white', fillOpacity: 0.8 };
-      if (paisesConBilletes.includes(paisEspanol)) return { fillColor: '#10b981', weight: 1, color: '#4f46e5', fillOpacity: 0.5 };
-      return { fillColor: '#6366f1', weight: 1, color: '#4f46e5', fillOpacity: 0.3 };
-    });
+    layer.setStyle((feature) => getFeatureStyle(feature, paisSeleccionado));
 
     if (paisSeleccionado) {
       const coords = coordenadasPaises[paisSeleccionado];
@@ -150,8 +166,8 @@ export default function MapaMundial({ onPaisSeleccionado, paisSeleccionado }: Pr
         map.flyTo([coords.lat, coords.lng], coords.zoom, { animate: true, duration: 1.5 });
       }
     } else {
-        const minZoom = map.getBoundsZoom(map.options.maxBounds!, true);
-        map.flyTo([20, 0], minZoom, { animate: true, duration: 1.5 });
+      const minZoom = map.getBoundsZoom(map.options.maxBounds!, true);
+      map.flyTo([20, 0], minZoom, { animate: true, duration: 1.5 });
     }
   }, [paisSeleccionado]);
 

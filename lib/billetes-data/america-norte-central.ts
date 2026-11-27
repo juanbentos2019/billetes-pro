@@ -676,7 +676,7 @@ export const billetesAmericaNorteCentral: Record<string, Billete[]> = {
     {
       denominacion: '100 Pesos',
       versiones: [
-        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_100pesos_frente_2017.webp', imagenDorso: 'billetes/dominicana/webp/dominicana_100pesos_dorso2017.webp' }
+        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_100pesos_frente_2017.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_100pesos_dorso2017.webp' }
       ]
 
     },

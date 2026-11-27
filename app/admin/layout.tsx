@@ -4,7 +4,7 @@ import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
-import ImpersonationBanner from "@/components/ImpersonationBanner";
+
 import { UIProvider } from "@/components/UIProvider";
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -45,6 +45,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         Mis Cajeros / Usuarios
                     </Link>
 
+                    {session.user.role === 'ADMIN_EMPRESA' && (
+                        <Link href="/admin/empresa/api-keys" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition">
+                            🔑 API Keys
+                        </Link>
+                    )}
+
                     <Link href="/" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition mt-auto pt-8 border-t border-slate-700">
                         ← Volver a Billetes
                     </Link>
@@ -52,7 +58,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </aside>
 
             {/* Contenido Principal */}
-            <main className="flex-1 p-8 overflow-y-auto">
+            <div className="flex-1 p-8 overflow-y-auto">
                 <header className="flex justify-between items-center mb-8 pb-4 border-b border-slate-700">
                     <div>
                         <h1 className="text-3xl font-bold">Bienvenido, {session.user.name || session.user.email}</h1>
@@ -63,9 +69,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </div>
                 </header>
 
-                <ImpersonationBanner />
+
                 {children}
-            </main>
+            </div>
         </div>
         </UIProvider>
     );

@@ -1531,8 +1531,8 @@ export const billetesAsia: Record<string, Billete[]> = {
     {
       denominacion: '2 Dolares',
       versiones: [
-        { anioEmision: '1991', imagenFrente: 'billetes/singapur/webp/singapur_2dolar_1991_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_2dolar_1991_dorso.webp' },
-        { anioEmision: '1999', imagenFrente: 'billetes/singapur/webp/singapur_2dolar_1999_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_2dolar_1999_dorso.webp' }
+        { anioEmision: '1991', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_2dolar_1991_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_2dolar_1991_dorso.webp' },
+        { anioEmision: '1999', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_2dolar_1999_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_2dolar_1999_dorso.webp' }
 
       ]
     },
@@ -1583,10 +1583,10 @@ export const billetesAsia: Record<string, Billete[]> = {
     {
       denominacion: '100 Dolares',
       versiones: [
-        { anioEmision: '1967', imagenFrente: '//billetes/singapur/webp/singapur_100dolar_1967_frente.webp', imagenDorso: '//billetes/singapur/webp/singapur_100dolar_1967_dorso.webp' },
-        { anioEmision: '1977', imagenFrente: '//billetes/singapur/webp/singapur_100dolar_1976_frente.webp', imagenDorso: '//billetes/singapur/webp/singapur_100dolar_1976_dorso.webp' },
-        { anioEmision: '1985', imagenFrente: '//billetes/singapur/webp/singapur_100dolar_1985_frente.webp', imagenDorso: '//billetes/singapur/webp/singapur_100dolar_1985_dorso.webp' },
-        { anioEmision: '1999', imagenFrente: '//billetes/singapur/webp/singapur_100dolar_1999_frente.webp', imagenDorso: '//billetes/singapur/webp/singapur_100dolar_1999_dorso.webp' }
+        { anioEmision: '1967', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_100dolar_1967_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_100dolar_1967_dorso.webp' },
+        { anioEmision: '1977', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_100dolar_1976_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_100dolar_1976_dorso.webp' },
+        { anioEmision: '1985', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_100dolar_1985_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_100dolar_1985_dorso.webp' },
+        { anioEmision: '1999', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_100dolar_1999_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/singapur/webp/singapur_100dolar_1999_dorso.webp' }
 
       ]
     }
@@ -1682,7 +1682,7 @@ export const billetesAsia: Record<string, Billete[]> = {
     {
       denominacion: '50 Nuevo Dolar',
       versiones: [
-        { anioEmision: '1999', imagenFrente: '////billetes/taiwan/webp/taiwan_50nuevo_dolar_frente_1999.webp', imagenDorso: '////billetes/taiwan/webp/taiwan_50nuevo_dolar_dorso1999.webp' }
+        { anioEmision: '1999', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/taiwan/webp/taiwan_50nuevo_dolar_frente_1999.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/taiwan/webp/taiwan_50nuevo_dolar_dorso1999.webp' }
       ]
 
     },

@@ -25,7 +25,7 @@ const NosotrosPage = () => {
             Inteligencia Numismática para <span className="text-primary">Profesionales</span>
           </h1>
           <p className="text-lg md:text-xl max-w-3xl mx-auto text-slate-300">
-            BilletesNext es la herramienta SaaS definitiva diseñada para cajeros, casas de cambio e instituciones financieras. Optimizamos la verificación de divisas, prevenimos el fraude y agilizamos la operatoria diaria en ventanilla.
+            Billetes del Mundo es la plataforma numismática diseñada para público general, cajeros, casas de cambio e instituciones financieras. Ofrecemos un catálogo abierto de billetes vigentes y una API profesional para integrar verificación de divisas en tus sistemas.
           </p>
         </div>
         <div className="absolute top-0 left-0 w-full h-full bg-slate-900/50 z-0"></div>
@@ -65,7 +65,7 @@ const NosotrosPage = () => {
           <div className="text-center mb-16">
             <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">El Valor Real en tu Sucursal</h2>
             <p className="text-slate-400 max-w-2xl mx-auto">
-              Sabemos que en la operatoria financiera cada segundo cuenta y un error cuesta dinero. BilletesNext soluciona problemas críticos del día a día.
+              Sabemos que en la operatoria financiera cada segundo cuenta y un error cuesta dinero. Billetes del Mundo soluciona problemas críticos del día a día.
             </p>
           </div>
 

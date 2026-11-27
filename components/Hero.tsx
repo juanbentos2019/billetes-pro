@@ -1,28 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { todosLosBilletes } from '@/lib/billetes-data/index';
 
-export default function Hero() {
+interface HeroProps {
+  totalPaises: number;
+  totalBilletes: number;
+  monedasUnicas: number;
+}
+
+export default function Hero({ totalPaises, totalBilletes, monedasUnicas }: HeroProps) {
   const [particles, setParticles] = useState<Array<{ left: string; top: string; delay: string; duration: string }>>([]);
-
-  // Estadísticas calculadas dinámicamente
-  const paises = Object.keys(todosLosBilletes);
-  const totalPaises = paises.length;
-  const totalBilletes = paises.reduce((sum, pais) => {
-    return sum + todosLosBilletes[pais].reduce((s, b) => s + (b.versiones?.length || 1), 0);
-  }, 0);
-  const monedasUnicas = new Set(paises.map(pais => {
-    const primerBillete = todosLosBilletes[pais][0];
-    if (!primerBillete) return pais;
-    const denom = primerBillete.denominacion;
-    // Extraer nombre de moneda (ej: "100 Dólares" → "Dólares")
-    const match = denom.match(/\d+\s+(.+)/);
-    return match ? match[1] : denom;
-  })).size;
-  const anioActual = new Date().getFullYear();
+  const [anioActual, setAnioActual] = useState<number>(2026);
 
   useEffect(() => {
+    setAnioActual(new Date().getFullYear());
     // Generar partículas solo en el cliente para evitar problemas de hidratación
     const generatedParticles = [...Array(20)].map(() => ({
       left: `${Math.random() * 100}%`,
@@ -67,21 +58,20 @@ export default function Hero() {
         </p>
         
         {/* Botones de acción */}
-        {/* Botones de acción */}
-<div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-delay-2">
-  <button 
-    onClick={() => document.getElementById('mapa-section')?.scrollIntoView({ behavior: 'smooth' })}
-    className="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg shadow-lg transform transition-all duration-300 ease-in-out hover:scale-105 active:scale-95"
-  >
-    Explorar Mapa
-  </button>
-  <button 
-    onClick={() => document.getElementById('billetes-section')?.scrollIntoView({ behavior: 'smooth' })}
-    className="px-8 py-3 bg-transparent border-2 border-indigo-400 text-indigo-400 hover:bg-indigo-400 hover:text-white font-semibold rounded-lg transform transition-all duration-300 ease-in-out hover:scale-105 active:scale-95"
-  >
-    Ver Catálogo
-  </button>
-</div>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-delay-2">
+          <button 
+            onClick={() => document.getElementById('mapa-section')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-8 py-3 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg shadow-lg transform transition-all duration-300 ease-in-out hover:scale-105 active:scale-95"
+          >
+            Explorar Mapa
+          </button>
+          <button 
+            onClick={() => document.getElementById('billetes-section')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-8 py-3 bg-transparent border-2 border-indigo-400 text-indigo-400 hover:bg-indigo-400 hover:text-white font-semibold rounded-lg transform transition-all duration-300 ease-in-out hover:scale-105 active:scale-95"
+          >
+            Ver Catálogo
+          </button>
+        </div>
 
         {/* Estadísticas */}
         <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-8 animate-fade-in-delay-3">
@@ -98,7 +88,7 @@ export default function Hero() {
             <div className="text-gray-400">Monedas</div>
           </div>
           <div className="text-center">
-            <div className="text-3xl font-bold text-orange-400">{anioActual}</div>
+            <div className="text-3xl font-bold text-emerald-400">{anioActual}</div>
             <div className="text-gray-400">Actualizado</div>
           </div>
         </div>

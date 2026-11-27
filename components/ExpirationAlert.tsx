@@ -33,7 +33,7 @@ export default function ExpirationAlert() {
 
     let alertColor = 'bg-amber-500/10 border-amber-500/30 text-amber-500';
     let iconColor = 'text-amber-500';
-    let message = `⚠️ Su licencia de uso expira en ${daysLeft} ${daysLeft === 1 ? 'días' : 'días'}.`;
+    let message = `⚠️ Su licencia de uso expira en ${daysLeft} ${daysLeft === 1 ? 'día' : 'días'}.`;
 
     if (daysLeft === 0) {
         alertColor = 'bg-red-500/20 border-red-500/50 text-red-400 font-bold shadow-lg shadow-red-900/20';

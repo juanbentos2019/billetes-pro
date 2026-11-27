@@ -104,7 +104,7 @@ export default function SoportePage() {
             Centro de Soporte <span className="text-primary">Técnico</span>
           </h1>
           <p className="text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed">
-            Bienvenido al portal de ayuda de BilletesNext SaaS. Aquí encontrarás herramientas para contactar a nuestro equipo y una guía completa para aprovechar al máximo tu suscripción.
+            Bienvenido al portal de ayuda de Billetes del Mundo. Aquí encontrarás herramientas para contactar a nuestro equipo y una guía completa para aprovechar al máximo la plataforma y la API.
           </p>
         </div>
 
@@ -225,7 +225,7 @@ export default function SoportePage() {
                           <p className="text-sm text-slate-300 mb-3 line-clamp-2" title={ticket.mensaje}>{ticket.mensaje}</p>
                           <div className="flex justify-between items-center text-xs text-slate-500">
                             <span className="font-mono">#{ticket.id.substring(ticket.id.length - 6).toUpperCase()}</span>
-                            <span>{new Date(ticket.createdAt).toLocaleDateString()}</span>
+                            <span>{new Date(ticket.createdAt).toLocaleDateString('es-ES')}</span>
                           </div>
                         </div>
                       )
@@ -249,7 +249,7 @@ export default function SoportePage() {
                 <section>
                   <h3 className="text-xl font-bold text-white mb-3 text-primary">1. Introducción a la Plataforma</h3>
                   <p className="text-slate-300 leading-relaxed text-sm md:text-base">
-                    Bienvenido a BilletesNext, el sistema integral de consulta numismática diseñado para optimizar el trabajo de cajeros profesionales. Nuestra plataforma digitaliza los bancos centrales permitiéndote revisar medidas de seguridad, conversiones y advertencias sobre billetes circulantes a nivel mundial en tiempo real.
+                    Bienvenido a Billetes del Mundo, el sistema integral de consulta numismática diseñado para optimizar el trabajo de cajeros profesionales, casas de cambio y usuarios. Nuestra plataforma digitaliza los bancos centrales permitiéndote revisar medidas de seguridad, conversiones y advertencias sobre billetes circulantes a nivel mundial en tiempo real.
                   </p>
                 </section>
 

@@ -220,7 +220,26 @@ export const nombresPaises: Record<string, string> = {
   "Vietnam": "Vietnam",
   "Yemen": "Yemen",
   "Zambia": "Zambia",
-  "Zimbabwe": "Zimbabue"
+  "Zimbabwe": "Zimbabue",
+  "Chipre del Norte": "Chipre del Norte",
+  "Guayana Francesa": "Guayana Francesa",
+  "Costa Rica": "Costa Rica",
+  "Dominicana": "República Dominicana",
+  "Bosnia y Herzegovina": "Bosnia y Herzegovina",
+  "Bhutan": "Bután",
+  "Kyrgyzstan": "Kirguistán",
+  "Sri Lanka": "Sri Lanka",
+  "Tajikistan": "Tayikistán",
+  "Eritrea": "Eritrea",
+  "Esuatini": "Esuatini",
+  "Etiopia": "Etiopía",
+  "Kenya": "Kenia",
+  "Malawi": "Malaui",
+  "Mozambique": "Mozambique",
+  "Ruanda": "Ruanda",
+  "Somalia": "Somalia",
+  "Somaliland": "Somalilandia",
+  "Somalilandia": "Somalilandia"
 };
 
 // Países que usan el Euro
@@ -280,7 +299,12 @@ export const codigosPaises: Record<string, string> = {
   "Tanzania": "TZ", "Tayikistan": "TJ", "TimorOriental": "TL", "Togo": "TG", 
   "Trinidad y Tobago": "TT", "Tunez": "TN", "Turkmenistan": "TM", "Turquia": "TR", 
   "Ucrania": "UA", "Uganda": "UG", "Uruguay": "UY", "Uzbekistan": "UZ", 
-  "Venezuela": "VE", "Vietnam": "VN", "Yemen": "YE", "Zambia": "ZM", "Zimbabwe": "ZW"
+  "Venezuela": "VE", "Vietnam": "VN", "Yemen": "YE", "Zambia": "ZM", "Zimbabwe": "ZW",
+  "Países Bajos": "NL", "Tierras Australes y Antárticas Francesas": "TF", "Guinea Bissau": "GW",
+  "Chipre del Norte": "CY", "Guayana Francesa": "GF", "Costa Rica": "CR", "Dominicana": "DO",
+  "Bosnia y Herzegovina": "BA", "Bhutan": "BT", "Kyrgyzstan": "KG", "Tajikistan": "TJ",
+  "Djibouti": "DJ", "Eritrea": "ER", "Esuatini": "SZ", "Kenya": "KE", "Lesoto": "LS",
+  "Mozambique": "MZ", "Ruanda": "RW", "Somaliland": "SO", "Somalilandia": "SO", "Fiji": "FJ"
 };
 
 /**
@@ -454,7 +478,31 @@ export const coordenadasPaises: Record<string, { lat: number; lng: number; zoom:
   "Vietnam": { lat: 14.05, lng: 108.27, zoom: 5 },
   "Yemen": { lat: 15.55, lng: 48.51, zoom: 6 },
   "Zambia": { lat: -13.13, lng: 27.84, zoom: 6 },
-  "Zimbabwe": { lat: -19.01, lng: 29.15, zoom: 6 }
+  "Zimbabwe": { lat: -19.01, lng: 29.15, zoom: 6 },
+  "Tierras Australes y Antárticas Francesas": { lat: -49.28, lng: 69.34, zoom: 5 },
+  "Chipre del Norte": { lat: 35.25, lng: 33.66, zoom: 8 },
+  "Guayana Francesa": { lat: 3.93, lng: -53.12, zoom: 6 },
+  "Costa Rica": { lat: 9.74, lng: -83.75, zoom: 7 },
+  "Dominicana": { lat: 18.73, lng: -70.16, zoom: 7 },
+  "Bosnia y Herzegovina": { lat: 43.91, lng: 17.67, zoom: 7 },
+  "Bhutan": { lat: 27.51, lng: 90.43, zoom: 8 },
+  "Kyrgyzstan": { lat: 41.20, lng: 74.76, zoom: 6 },
+  "Sri Lanka": { lat: 7.87, lng: 80.77, zoom: 7 },
+  "Tajikistan": { lat: 38.86, lng: 71.27, zoom: 6 },
+  "Djibouti": { lat: 11.82, lng: 42.59, zoom: 8 },
+  "Eritrea": { lat: 15.17, lng: 39.78, zoom: 6 },
+  "Esuatini": { lat: -26.52, lng: 31.46, zoom: 8 },
+  "Etiopia": { lat: 9.14, lng: 40.48, zoom: 5 },
+  "Kenya": { lat: -0.02, lng: 37.90, zoom: 6 },
+  "Malawi": { lat: -13.25, lng: 34.30, zoom: 6 },
+  "Mozambique": { lat: -18.66, lng: 35.52, zoom: 5 },
+  "Namibia": { lat: -22.95, lng: 18.49, zoom: 5 },
+  "Ruanda": { lat: -1.94, lng: 29.87, zoom: 8 },
+  "Somalia": { lat: 5.15, lng: 46.19, zoom: 5 },
+  "Somaliland": { lat: 9.56, lng: 44.06, zoom: 6 },
+  "Somalilandia": { lat: 9.56, lng: 44.06, zoom: 6 },
+  "Fiji": { lat: -17.71, lng: 178.06, zoom: 7 },
+  "Vanuatu": { lat: -15.37, lng: 166.95, zoom: 7 }
 };
 
 export const codigosMoneda: Record<string, string> = {
@@ -589,5 +637,17 @@ export const codigosMoneda: Record<string, string> = {
   "Islas Malvinas": "FKP",
   "Brunei": "BND",
   // Países Euro
-  "Alemania": "EUR", "Austria": "EUR", "Belgica": "EUR", "Chipre": "EUR", "Croacia": "EUR", "Eslovaquia": "EUR", "Eslovenia": "EUR", "España": "EUR", "Estonia": "EUR", "Finlandia": "EUR", "Francia": "EUR", "Grecia": "EUR", "Irlanda": "EUR", "Italia": "EUR", "Kosovo": "EUR", "Letonia": "EUR", "Lituania": "EUR", "Luxemburgo": "EUR", "Malta": "EUR", "Países Bajos": "EUR", "Portugal": "EUR"
+  "Alemania": "EUR", "Austria": "EUR", "Belgica": "EUR", "Chipre": "EUR", "Croacia": "EUR", "Eslovaquia": "EUR", "Eslovenia": "EUR", "España": "EUR", "Estonia": "EUR", "Finlandia": "EUR", "Francia": "EUR", "Grecia": "EUR", "Irlanda": "EUR", "Italia": "EUR", "Kosovo": "EUR", "Letonia": "EUR", "Lituania": "EUR", "Luxemburgo": "EUR", "Malta": "EUR", "Países Bajos": "EUR", "Portugal": "EUR",
+  "Guyana Francesa": "EUR", "Guayana Francesa": "EUR", "Tierras Australes y Antárticas Francesas": "EUR", "Montenegro": "EUR",
+  // Países Franco CFA África Occidental (XOF)
+  "Benin": "XOF", "Burkina Faso": "XOF", "Costa de Marfil": "XOF", "Guinea Bissau": "XOF", "Mali": "XOF", "Niger": "XOF", "Senegal": "XOF", "Togo": "XOF",
+  // Países Franco CFA África Central (XAF)
+  "Camerun": "XAF", "Chad": "XAF", "Gabon": "XAF", "Guinea Ecuatorial": "XAF", "Republica del Congo": "XAF", "Republica Centroafricana": "XAF",
+  // Países dolarizados (USD)
+  "Ecuador": "USD", "Panama": "USD", "ElSalvador": "USD", "PuertoRico": "USD", "Zimbabwe": "USD", "TimorOriental": "USD",
+  // Otros países y alias
+  "Turquia": "TRY", "Chipre del Norte": "TRY", "Costa Rica": "CRC", "Groenlandia": "DKK", "Dominicana": "DOP",
+  "Bosnia y Herzegovina": "BAM", "Ucrania": "UAH", "Afganistan": "AFN", "Bhutan": "BTN",
+  "Kyrgyzstan": "KGS", "Tajikistan": "TJS", "SriLanka": "LKR", "Somaliland": "SOS",
+  "Cabo Verde": "CVE", "Comoros": "KMF"
 };
