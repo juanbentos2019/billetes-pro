@@ -10,11 +10,15 @@ interface EmpresaActionsProps {
 
 export default function EmpresaActions({ empresaId }: EmpresaActionsProps) {
     const router = useRouter();
-    const { toast, confirm } = useUI();
+    const { toast, confirm, prompt } = useUI();
     const [loading, setLoading] = useState(false);
 
     const handleEditNombre = async () => {
-        const nuevoNombre = prompt("Introduce el nuevo nombre de la empresa:");
+        const nuevoNombre = await prompt({
+            title: "Editar nombre de la empresa",
+            message: "Introduce el nuevo nombre de la empresa:",
+            placeholder: "Nombre de la empresa"
+        });
         if (!nuevoNombre || nuevoNombre.trim() === "") return;
 
         setLoading(true);
@@ -36,7 +40,12 @@ export default function EmpresaActions({ empresaId }: EmpresaActionsProps) {
     };
 
     const handleEditMaxCajeros = async () => {
-        const maxCajerosInput = prompt("Introduce el nuevo límite máximo de cajeros para la empresa:");
+        const maxCajerosInput = await prompt({
+            title: "Actualizar límite de cajeros",
+            message: "Introduce el nuevo límite máximo de cajeros para la empresa:",
+            inputType: "number",
+            placeholder: "Ej: 5"
+        });
         if (!maxCajerosInput) return;
 
         const nuevoLímite = parseInt(maxCajerosInput, 10);

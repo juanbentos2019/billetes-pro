@@ -145,41 +145,6 @@ export const billetesAmericaNorteCentral: Record<string, Billete[]> = {
     }
   ],
 
-  "Costa Rica": [
-    {
-      denominacion: '1000 colones',
-      versiones: [
-        { anioEmision: '2009', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_1000colon_2009_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_1000colon_2009_dorso.webp' },
-        { anioEmision: '2013', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_1000colon_2013_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_1000colon_2013_dorso.webp' },
-        { anioEmision: '2019', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_1000colon_2019_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_1000colon_2019_dorso.webp' }
-      ]
-    },
-    {
-      denominacion: '2000 colones',
-      versiones: [
-        { anioEmision: '2018', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_2000colon_2018_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_2000colon_2018_dorso.webp' }
-      ]
-    },
-    {
-      denominacion: '5000 colones',
-      versiones: [
-        { anioEmision: '2018', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_5000colon_2018_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_5000colon_2018_dorso.webp' }
-      ]
-    },
-    {
-      denominacion: '10000 colones',
-      versiones: [
-        { anioEmision: '2021', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_10000colon_2021_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_10000colon_2021_dorso.webp' }
-      ]
-    },
-    {
-      denominacion: '20000 colones',
-      versiones: [
-        { anioEmision: '2018', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_20000colon_2018_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_20000colon_2018_dorso.webp' }
-      ]
-    }
-  ],
-
   "Cuba": [
     {
       denominacion: '1 peso',
@@ -789,45 +754,6 @@ export const billetesAmericaNorteCentral: Record<string, Billete[]> = {
         { anioEmision: '2018', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_20000colon_2018_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/costarica/webp/costarica_20000colon_2018_dorso.webp' }
       ]
     }
-  ],
-
-  
-  "Dominicana": [
-    {
-      denominacion: '50 Pesos',
-      versiones: [
-        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_50pesos_frente_2017.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_50pesos_dorso2017.webp' }
-      ]
-    },
-    {
-      denominacion: '100 Pesos',
-      versiones: [
-        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_100pesos_frente_2017.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_100pesos_dorso2017.webp' }
-      ]
-    },
-    {
-      denominacion: '200 Pesos',
-      versiones: [
-        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_200pesos_frente_2017.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_200pesos_dorso2017.webp' }
-      ]
-    },
-    {
-      denominacion: '500 Pesos',
-      versiones: [
-        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_500pesos_frente_2017.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_500pesos_dorso2017.webp' }
-      ]
-    },
-    {
-      denominacion: '1000 Pesos',
-      versiones: [
-        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_1000pesos_frente_2017.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_1000pesos_dorso2017.webp' }
-      ]
-    },
-    {
-      denominacion: '5000 Pesos',
-      versiones: [
-        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_5000pesos_frente_2017.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/dominicana/webp/dominicana_5000pesos_dorso2017.webp' }
-      ]
-    }
   ]
+
 };

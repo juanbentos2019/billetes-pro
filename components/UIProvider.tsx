@@ -19,9 +19,20 @@ interface ConfirmOptions {
     variant?: 'danger' | 'warning' | 'info';
 }
 
+interface PromptOptions {
+    title: string;
+    message?: string;
+    defaultValue?: string;
+    placeholder?: string;
+    inputType?: 'text' | 'number';
+    confirmLabel?: string;
+    cancelLabel?: string;
+}
+
 interface UIContextValue {
     toast: (message: string, type?: ToastType) => void;
     confirm: (options: ConfirmOptions) => Promise<boolean>;
+    prompt: (options: PromptOptions) => Promise<string | null>;
 }
 
 // --- CONTEXT ---
@@ -68,11 +79,11 @@ const confirmIcons: Record<string, string> = {
     info:    'ℹ️',
 };
 
-
 // --- PROVIDER ---
 export function UIProvider({ children }: { children: React.ReactNode }) {
     const [toasts, setToasts] = useState<Toast[]>([]);
-    const [confirmState, setConfirmState] = useState<ConfirmOptions & { resolve: (v: boolean) => void } | null>(null);
+    const [confirmState, setConfirmState] = useState<(ConfirmOptions & { resolve: (v: boolean) => void }) | null>(null);
+    const [promptState, setPromptState] = useState<(PromptOptions & { value: string; resolve: (v: string | null) => void }) | null>(null);
     const counterRef = useRef(0);
 
     const toast = useCallback((message: string, type: ToastType = 'info') => {
@@ -87,13 +98,24 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
         });
     }, []);
 
+    const prompt = useCallback((options: PromptOptions): Promise<string | null> => {
+        return new Promise(resolve => {
+            setPromptState({ ...options, value: options.defaultValue ?? '', resolve });
+        });
+    }, []);
+
     const handleConfirm = (result: boolean) => {
         confirmState?.resolve(result);
         setConfirmState(null);
     };
 
+    const handlePrompt = (result: string | null) => {
+        promptState?.resolve(result);
+        setPromptState(null);
+    };
+
     return (
-        <UIContext.Provider value={{ toast, confirm }}>
+        <UIContext.Provider value={{ toast, confirm, prompt }}>
             {children}
 
             {/* TOAST CONTAINER */}
@@ -116,6 +138,8 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
             {/* CONFIRM DIALOG */}
             {confirmState && (
                 <div
+                    role="dialog"
+                    aria-modal="true"
                     className="fixed inset-0 z-[9998] flex items-center justify-center p-4"
                     style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }}
                     onClick={(e) => { if (e.target === e.currentTarget) handleConfirm(false); }}
@@ -146,6 +170,57 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
                             </button>
                         </div>
                     </div>
+                </div>
+            )}
+
+            {/* PROMPT DIALOG */}
+            {promptState && (
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    className="fixed inset-0 z-[9998] flex items-center justify-center p-4"
+                    style={{ background: 'rgba(0,0,0,0.7)', backdropFilter: 'blur(4px)' }}
+                    onClick={(e) => { if (e.target === e.currentTarget) handlePrompt(null); }}
+                >
+                    <form
+                        onSubmit={(e) => {
+                            e.preventDefault();
+                            handlePrompt(promptState.value);
+                        }}
+                        className="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md p-6 flex flex-col gap-4"
+                        style={{ animation: 'scaleIn 0.2s ease-out' }}
+                    >
+                        <div>
+                            <h3 className="text-lg font-bold text-white mb-1">{promptState.title}</h3>
+                            {promptState.message && (
+                                <p className="text-slate-300 text-sm leading-relaxed">{promptState.message}</p>
+                            )}
+                        </div>
+                        <input
+                            autoFocus
+                            type={promptState.inputType ?? 'text'}
+                            placeholder={promptState.placeholder}
+                            value={promptState.value}
+                            onChange={(e) => setPromptState(prev => prev ? { ...prev, value: e.target.value } : null)}
+                            onKeyDown={(e) => { if (e.key === 'Escape') handlePrompt(null); }}
+                            className="w-full bg-slate-900 border border-slate-600 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary text-sm"
+                        />
+                        <div className="flex gap-3 justify-end mt-1">
+                            <button
+                                type="button"
+                                onClick={() => handlePrompt(null)}
+                                className="px-5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition-colors"
+                            >
+                                {promptState.cancelLabel ?? 'Cancelar'}
+                            </button>
+                            <button
+                                type="submit"
+                                className="px-5 py-2 rounded-lg bg-primary hover:bg-indigo-500 text-white text-sm font-bold transition-colors"
+                            >
+                                {promptState.confirmLabel ?? 'Guardar'}
+                            </button>
+                        </div>
+                    </form>
                 </div>
             )}
 

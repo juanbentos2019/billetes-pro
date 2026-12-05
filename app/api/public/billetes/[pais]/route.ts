@@ -2,6 +2,12 @@ import { NextResponse } from 'next/server';
 import { validateApiKey, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
 import { resolvePaisKey, getBilletesForPais } from '@/lib/billetes-service';
 
+const AUTH_CACHE_HEADERS = {
+    ...CORS_HEADERS,
+    'Cache-Control': 'private, max-age=300, stale-while-revalidate=600',
+    'Vary': 'Authorization',
+};
+
 // GET /api/public/billetes/[pais]
 export async function GET(request: Request, { params }: { params: { pais: string } }) {
     try {
@@ -30,7 +36,7 @@ export async function GET(request: Request, { params }: { params: { pais: string
                 total: billetesFiltrados.length,
                 billetes: billetesFiltrados,
             },
-            { headers: CORS_HEADERS }
+            { headers: AUTH_CACHE_HEADERS }
         );
     } catch (error) {
         console.error('Error en GET /api/public/billetes/[pais]:', error);

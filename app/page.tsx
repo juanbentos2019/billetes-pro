@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth";
 import Link from "next/link";
 import HomeClient from "./HomeClient";
 import { todosLosBilletes } from "@/lib/billetes-data/index";
+import { resolvePaisKey } from "@/lib/billetes-service";
 
 function getCatalogStats() {
   const paises = Object.keys(todosLosBilletes);
@@ -24,10 +25,17 @@ function getCatalogStats() {
   return { totalPaises, totalBilletes, monedasUnicas };
 }
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams?: { pais?: string | string[] };
+}) {
   const session = await getServerSession(authOptions);
   const stats = getCatalogStats();
   const paisesConBilletes = Object.keys(todosLosBilletes);
+
+  const rawPais = Array.isArray(searchParams?.pais) ? searchParams.pais[0] : searchParams?.pais;
+  const initialPais = rawPais ? resolvePaisKey(rawPais) || "" : "";
 
   // Si el usuario es ADMIN_EMPRESA, mostramos un aviso con acceso rápido al panel
   if (session && !session.error && session.user?.role === "ADMIN_EMPRESA") {
@@ -54,5 +62,5 @@ export default async function Home() {
     );
   }
 
-  return <HomeClient stats={stats} paisesConBilletes={paisesConBilletes} />;
+  return <HomeClient stats={stats} paisesConBilletes={paisesConBilletes} initialPais={initialPais} />;
 }

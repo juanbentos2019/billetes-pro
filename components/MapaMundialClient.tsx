@@ -102,6 +102,7 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
       maxBoundsViscosity: 1.0,
       scrollWheelZoom: false,
       doubleClickZoom: false,
+      maxZoom: 8,
     });
 
     // Evitar trampa de scroll: habilitar zoom con rueda solo tras interactuar con el mapa
@@ -116,13 +117,6 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
     map.setMinZoom(minZoom);
     map.setView([20, 0], minZoom);
     mapRef.current = map;
-
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}{r}.png', {
-      attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      subdomains: 'abcd',
-      maxZoom: 19,
-      noWrap: true,
-    }).addTo(map);
 
     const controller = new AbortController();
 
@@ -222,6 +216,13 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
             });
           }
         });
+
+        if (paisSeleccionadoRef.current && mapRef.current) {
+          const coords = coordenadasPaises[paisSeleccionadoRef.current];
+          if (coords) {
+            mapRef.current.flyTo([coords.lat, coords.lng], coords.zoom, { animate: true, duration: 1.2 });
+          }
+        }
       })
       .catch((err) => {
         if (err?.name !== 'AbortError') {

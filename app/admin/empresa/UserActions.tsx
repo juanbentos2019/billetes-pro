@@ -12,7 +12,7 @@ interface UserActionsProps {
 
 export default function UserActions({ userId, isActive, currentName }: UserActionsProps) {
     const router = useRouter();
-    const { toast, confirm } = useUI();
+    const { toast, confirm, prompt } = useUI();
     const [loading, setLoading] = useState(false);
 
     const handleToggleEstado = async () => {
@@ -45,7 +45,12 @@ export default function UserActions({ userId, isActive, currentName }: UserActio
     };
 
     const handleEditName = async () => {
-        const newName = prompt("Ingresa el nuevo nombre completo para este cajero:", currentName || "");
+        const newName = await prompt({
+            title: "Editar nombre del cajero",
+            message: "Ingresá el nuevo nombre completo para este cajero:",
+            defaultValue: currentName || "",
+            placeholder: "Nombre completo"
+        });
         
         if (newName === null) return;
         if (newName.trim() === "") {

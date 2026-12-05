@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
 
 import Hero from '@/components/Hero';
@@ -19,14 +19,36 @@ interface HomeClientProps {
         monedasUnicas: number;
     };
     paisesConBilletes: string[];
+    initialPais?: string;
 }
 
-export default function HomeClient({ stats, paisesConBilletes }: HomeClientProps) {
-    const [paisSeleccionado, setPaisSeleccionado] = useState<string>('');
+export default function HomeClient({ stats, paisesConBilletes, initialPais = '' }: HomeClientProps) {
+    const [paisSeleccionado, setPaisSeleccionado] = useState<string>(initialPais);
+    const hasAutoScrolledRef = useRef(false);
 
     const handleScrollToBilletes = () => {
         document.getElementById('billetes-section')?.scrollIntoView({ behavior: 'smooth' });
     };
+
+    // Sincronizar selección con query param ?pais=... para enlaces compartibles y recarga
+    useEffect(() => {
+        if (typeof window === 'undefined') return;
+        const url = new URL(window.location.href);
+        if (paisSeleccionado) {
+            url.searchParams.set('pais', paisSeleccionado);
+        } else {
+            url.searchParams.delete('pais');
+        }
+        window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+    }, [paisSeleccionado]);
+
+    // Si llega desde un enlace compartido (/?pais=Argentina), desplazar suavemente al catálogo
+    useEffect(() => {
+        if (initialPais && !hasAutoScrolledRef.current) {
+            hasAutoScrolledRef.current = true;
+            document.getElementById('billetes-section')?.scrollIntoView({ behavior: 'smooth' });
+        }
+    }, [initialPais]);
 
     return (
         <div>

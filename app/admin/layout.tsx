@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
 
-import { UIProvider } from "@/components/UIProvider";
+
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const { data: session, status } = useSession();
@@ -29,7 +29,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
 
     return (
-        <UIProvider>
+
         <div className="min-h-screen bg-slate-900 text-slate-100 flex">
             {/* Sidebar de Admin */}
             <aside className="w-64 bg-slate-800 p-6 border-r border-slate-700 hidden md:block">
@@ -73,6 +73,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 {children}
             </div>
         </div>
-        </UIProvider>
+
     );
 }

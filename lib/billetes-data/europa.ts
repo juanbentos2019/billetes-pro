@@ -46,43 +46,6 @@ export const billetesEuropa: Record<string, Billete[]> = {
     }
   ],
 
-  "Bosnia y Herzegovina": [
-    {
-      denominacion: '10 Marco Cnvertible',
-      versiones: [
-        { anioEmision: '2012 - BH Federation', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_10mcbh_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_10mcbh_dorso_2012.webp' },
-        { anioEmision: '2012 - Republika Srpska', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_10mcrs_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_10mcrs_dorso_2012.webp' }
-      ]
-    },
-    {
-      denominacion: '20 Marco Cnvertible',
-      versiones: [
-        { anioEmision: '2012 - BH Federation', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_20mcbh_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_20mcbh_dorso_2012.webp' },
-        { anioEmision: '2012 - Republika Srpska', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_20mcrs_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_20mcrs_dorso_2012.webp' }
-      ]
-    },
-    {
-      denominacion: '50 Marco Cnvertible',
-      versiones: [
-        { anioEmision: '2012 - BH Federation', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_50mcbh_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_50mcbh_dorso_2012.webp' },
-        { anioEmision: '2012 - Republika Srpska', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_50mcrs_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_50mcrs_dorso_2012.webp' }
-      ]
-    },
-    {
-      denominacion: '100 Marco Cnvertible',
-      versiones: [
-        { anioEmision: '2012 - BH Federation', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_100mcbh_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_100mcbh_dorso_2012.webp' },
-        { anioEmision: '2012 - Republika Srpska', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_100mcrs_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_100mcrs_dorso_2012.webp' }
-      ]
-    },
-    {
-      denominacion: '200 Marco Cnvertible',
-      versiones: [
-        { anioEmision: '2012', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bosnia_200mcbh_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/bosnia/webp/bmcbh_200mcbh_dorso_2012.webp' }
-      ]
-    }
-  ],
-
   "Bulgaria": [
     {
       denominacion: '5 Levs',

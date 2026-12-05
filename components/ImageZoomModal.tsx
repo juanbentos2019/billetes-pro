@@ -38,11 +38,11 @@ export default function ImageZoomModal({ isOpen, onClose, imageUrl }: ImageZoomM
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-fade-in transition-all"
+            role="dialog" aria-modal="true" aria-label="Imagen de seguridad ampliada" className="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm p-4 animate-fade-in transition-all"
             onClick={handleBackdropClick}
         >
             <button
-                onClick={onClose}
+                type="button" aria-label="Cerrar imagen ampliada" onClick={onClose}
                 className="absolute top-4 right-4 md:top-6 md:right-6 p-2 bg-slate-800/50 hover:bg-slate-700/80 rounded-full transition-colors text-white z-10"
                 title="Cerrar (Esc)"
             >

@@ -1,12 +1,12 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
 import { useState } from 'react';
+import { useUI } from '@/components/UIProvider';
 
 export default function ImpersonationBanner() {
     const { data: session } = useSession();
-    const router = useRouter();
+    const { toast } = useUI();
     const [isReverting, setIsReverting] = useState(false);
 
     if (!session?.user?.isImpersonating) return null;
@@ -21,22 +21,22 @@ export default function ImpersonationBanner() {
             });
 
             if (res.ok) {
-                // Hard reload to refresh the session token from the server
                 window.location.href = '/admin/super';
             } else {
-                alert('No se pudo detener la inpersonación.');
+                toast('No se pudo detener la impersonación.', 'error');
                 setIsReverting(false);
             }
         } catch (error) {
             console.error(error);
+            toast('Error al salir de la impersonación.', 'error');
             setIsReverting(false);
         }
-    }
+    };
 
     return (
         <div className="fixed top-16 left-0 w-full bg-cyan-600/90 text-white p-2 z-40 flex justify-center items-center gap-4 backdrop-blur shadow-md font-medium text-sm">
             <span>
-                👀 Estás inpersonando la cuenta de <strong>{session.user.empresaNombre}</strong>
+                👀 Estás impersonando la cuenta de <strong>{session.user.empresaNombre}</strong>
             </span>
             <button
                 onClick={handleStopImpersonating}

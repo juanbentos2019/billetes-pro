@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import { Combobox } from '@headlessui/react';
 import type { Billete, FavoritoBillete } from '@/types/billetes';
@@ -11,6 +11,10 @@ import BilleteInfoModal from './BilleteInfoModal';
 import ImageZoomModal from './ImageZoomModal';
 import { useCurrencyConverter } from '@/hooks/useCurrencyConverter';
 import { useSession } from 'next-auth/react';
+import { useUI } from './UIProvider';
+
+const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
+const billetesClientCache = new Map<string, { data: Billete[]; timestamp: number }>();
 
 interface Props {
   paisSeleccionado: string;
@@ -19,6 +23,7 @@ interface Props {
 
 export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado }: Props) {
   const { data: session } = useSession();
+  const { toast } = useUI();
   const [billetes, setBilletes] = useState<Billete[]>([]);
   const [billeteSeleccionado, setBilleteSeleccionado] = useState<Billete | null>(null);
   const [versionSeleccionada, setVersionSeleccionada] = useState(0);
@@ -37,11 +42,11 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
 
   const [terminoBusqueda, setTerminoBusqueda] = useState('');
 
-  const paises = Object.keys(nombresPaises).sort((a, b) => {
+  const paises = useMemo(() => Object.keys(nombresPaises).sort((a, b) => {
     const nombreA = nombresPaises[a] || a;
     const nombreB = nombresPaises[b] || b;
     return nombreA.localeCompare(nombreB, 'es');
-  });
+  }), []);
 
   const paisesFiltrados = terminoBusqueda === ''
     ? paises
@@ -49,34 +54,66 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
       nombresPaises[pais].toLowerCase().includes(terminoBusqueda.toLowerCase())
     );
 
+  const isSuperMaster = session?.user?.role === 'SUPER_MASTER';
+
   useEffect(() => {
-    if (paisSeleccionado) {
-      const cargarBilletesDesdeAPI = async (pais: string) => {
-        setCargando(true);
-        setBilleteSeleccionado(null);
-        setBilletes([]);
-
-        try {
-          const response = await fetch(`/api/billetes/${pais}`);
-          if (!response.ok) {
-            throw new Error('La respuesta de la API no fue exitosa.');
-          }
-          const data = await response.json();
-          setBilletes(data);
-        } catch (error) {
-          console.error("Error al cargar billetes desde la API:", error);
-          setBilletes([]);
-        } finally {
-          setCargando(false);
-        }
-      };
-
-      cargarBilletesDesdeAPI(paisSeleccionado);
-    } else {
+    if (!paisSeleccionado) {
       setBilletes([]);
       setBilleteSeleccionado(null);
+      setCargando(false);
+      return;
     }
-  }, [paisSeleccionado]);
+
+    if (!isSuperMaster) {
+      const cached = billetesClientCache.get(paisSeleccionado);
+      if (cached && Date.now() - cached.timestamp < CLIENT_CACHE_TTL_MS) {
+        setBilleteSeleccionado(null);
+        setBilletes(cached.data);
+        setCargando(false);
+        return;
+      }
+    }
+
+    const controller = new AbortController();
+
+    const cargarBilletesDesdeAPI = async (pais: string) => {
+      setCargando(true);
+      setBilleteSeleccionado(null);
+      setBilletes([]);
+
+      try {
+        const response = await fetch(`/api/billetes/${encodeURIComponent(pais)}`, {
+          signal: controller.signal,
+        });
+        if (!response.ok) {
+          throw new Error('La respuesta de la API no fue exitosa.');
+        }
+        const data = await response.json();
+        if (!controller.signal.aborted) {
+          if (!isSuperMaster) {
+            billetesClientCache.set(pais, { data, timestamp: Date.now() });
+          }
+          setBilletes(data);
+        }
+      } catch (error: any) {
+        if (error?.name !== 'AbortError' && !controller.signal.aborted) {
+          console.error('Error al cargar billetes desde la API:', error);
+          setBilletes([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setCargando(false);
+        }
+      }
+    };
+
+    cargarBilletesDesdeAPI(paisSeleccionado);
+
+    return () => {
+      controller.abort();
+    };
+  }, [paisSeleccionado, isSuperMaster]);
+
 
   useEffect(() => {
     if (favoritoPendiente && billetes.length > 0) {
@@ -329,11 +366,11 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                                 nuevasVersionesSel[versionSeleccionada].isHidden = isHidden;
                                 setBilleteSeleccionado({ ...billeteSeleccionado, versiones: nuevasVersionesSel });
 
-                                alert(isHidden ? 'Billete ocultado para cajeros' : 'Billete visible para todos');
+                                toast(isHidden ? 'Billete ocultado para cajeros' : 'Billete visible para todos', 'success');
                               }
                             } catch (e) {
                               console.error(e);
-                              alert("Hubo un error al cambiar la visibilidad");
+                              toast('Hubo un error al cambiar la visibilidad', 'error');
                             } finally {
                               setCargando(false);
                             }
@@ -430,15 +467,16 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
               <div className={`grid md:grid-cols-2 gap-6 ${billeteSeleccionado.versiones[versionSeleccionada].isHidden ? 'opacity-50 grayscale-[50%]' : ''}`}>
                 <div className="space-y-2">
                   <h4 className="font-semibold text-center">Anverso</h4>
-                  <div
-                    className="relative w-full aspect-[16/9] cursor-pointer group"
+                  <button
+                    type="button"
+                    aria-label={`Ampliar anverso de ${billeteSeleccionado.denominacion}`}
+                    className="block relative w-full aspect-[16/9] cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
                     onClick={() => abrirModal(billeteSeleccionado.versiones[versionSeleccionada].imagenFrente, billeteSeleccionado.versiones[versionSeleccionada].imagenDorso)}
                   >
                     <Image
                       src={errorFrente ? 'https://placehold.co/600x337/ef4444/ffffff?text=Error+cargando+imagen' : billeteSeleccionado.versiones[versionSeleccionada].imagenFrente}
                       alt={`${billeteSeleccionado.denominacion} - Anverso`}
                       fill
-                      priority
                       sizes="(max-width: 768px) 100vw, 50vw"
                       quality={75}
                       className="object-contain rounded-lg group-hover:scale-105 transition-transform duration-300 ease-in-out"
@@ -457,20 +495,21 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                         </span>
                       </div>
                     )}
-                  </div>
+                  </button>
                 </div>
 
                 <div className="space-y-2">
                   <h4 className="font-semibold text-center">Reverso</h4>
-                  <div
-                    className="relative w-full aspect-[16/9] cursor-pointer group"
+                  <button
+                    type="button"
+                    aria-label={`Ampliar reverso de ${billeteSeleccionado.denominacion}`}
+                    className="block relative w-full aspect-[16/9] cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg"
                     onClick={() => abrirModal(billeteSeleccionado.versiones[versionSeleccionada].imagenFrente, billeteSeleccionado.versiones[versionSeleccionada].imagenDorso)}
                   >
                     <Image
                       src={errorDorso ? 'https://placehold.co/600x337/ef4444/ffffff?text=Error+cargando+imagen' : billeteSeleccionado.versiones[versionSeleccionada].imagenDorso}
                       alt={`${billeteSeleccionado.denominacion} - Reverso`}
                       fill
-                      priority
                       sizes="(max-width: 768px) 100vw, 50vw"
                       quality={75}
                       className="object-contain rounded-lg group-hover:scale-105 transition-transform duration-300 ease-in-out"
@@ -481,7 +520,7 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                     </div>
                     {/* --- MARCA DE AGUA AÑADIDA --- */}
                     <span className="watermark-specimen">Specimen</span>
-                  </div>
+                  </button>
                 </div>
               </div>
 
@@ -528,8 +567,10 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                             <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/5 to-primary/0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
 
                             {detalle.imagen && (
-                              <div
-                                className="relative w-full md:w-5/12 aspect-[4/3] md:aspect-video flex-shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-700/50 shadow-md group/img z-10 bg-slate-950"
+                              <button
+                                type="button"
+                                aria-label={`Ampliar detalle de seguridad ${idx + 1}`}
+                                className="relative w-full md:w-5/12 aspect-[4/3] md:aspect-video flex-shrink-0 cursor-pointer overflow-hidden rounded-xl border border-slate-700/50 shadow-md group/img z-10 bg-slate-950 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                                 onClick={() => {
                                   setImagenZoom(detalle.imagen);
                                   setZoomModalAbierto(true);
@@ -548,7 +589,7 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                                     Ampliar detalle
                                   </span>
                                 </div>
-                              </div>
+                              </button>
                             )}
 
                             {detalle.texto && (

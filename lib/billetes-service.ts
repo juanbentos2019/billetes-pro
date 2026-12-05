@@ -1,6 +1,20 @@
+import { unstable_cache } from 'next/cache';
 import prisma from '@/lib/prisma';
 import { todosLosBilletes } from '@/lib/billetes-data/index';
 import type { Billete } from '@/types/billetes';
+
+const PAIS_ALIASES: Record<string, string> = {
+    'costa rica': 'CostaRica',
+    'dominicana': 'Republica Dominicana',
+    'bosnia y herzegovina': 'Bosnia',
+    'butan': 'Bhutan',
+    'kirguistan': 'Kyrgyzstan',
+    'srilanka': 'Sri Lanka',
+    'tayikistan': 'Tajikistan',
+    'guayana francesa': 'Guyana Francesa',
+    'somalilandia': 'Somaliland',
+    'comoras': 'Comoros',
+};
 
 const paisKeyLookup = new Map<string, string>();
 for (const key of Object.keys(todosLosBilletes)) {
@@ -10,8 +24,21 @@ for (const key of Object.keys(todosLosBilletes)) {
 export function resolvePaisKey(rawPais: string): string | null {
     const decoded = decodeURIComponent(rawPais).trim();
     if (todosLosBilletes[decoded]) return decoded;
-    return paisKeyLookup.get(decoded.toLowerCase()) ?? null;
+    const lower = decoded.toLowerCase();
+    return paisKeyLookup.get(lower) ?? PAIS_ALIASES[lower] ?? null;
 }
+
+const getCachedPaisMetadata = unstable_cache(
+    async (paisKey: string) => {
+        const [billetesOcultos, infoBilletes] = await Promise.all([
+            prisma.billeteOculto.findMany({ where: { pais: paisKey } }),
+            prisma.billeteInfo.findMany({ where: { pais: paisKey } }),
+        ]);
+        return { billetesOcultos, infoBilletes };
+    },
+    ['billetes-pais-metadata'],
+    { revalidate: 300, tags: ['billetes'] }
+);
 
 export async function getBilletesForPais(
     paisKey: string,
@@ -21,10 +48,12 @@ export async function getBilletesForPais(
     if (billetesBase.length === 0) return [];
 
     try {
-        const [billetesOcultos, infoBilletes] = await Promise.all([
-            prisma.billeteOculto.findMany({ where: { pais: paisKey } }),
-            prisma.billeteInfo.findMany({ where: { pais: paisKey } }),
-        ]);
+        const { billetesOcultos, infoBilletes } = includeHidden
+            ? {
+                billetesOcultos: await prisma.billeteOculto.findMany({ where: { pais: paisKey } }),
+                infoBilletes: await prisma.billeteInfo.findMany({ where: { pais: paisKey } }),
+            }
+            : await getCachedPaisMetadata(paisKey);
 
         if (billetesOcultos.length === 0 && infoBilletes.length === 0) {
             return billetesBase;

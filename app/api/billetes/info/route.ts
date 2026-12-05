@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { resolvePaisKey } from '@/lib/billetes-service';
 
 export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
 
-        // Protección middleware: Solo SUPER_MASTER puede agregar o editar info de seguridad
-        if (!session || session.user.role !== 'SUPER_MASTER') {
+        if (!session || session.error) {
             return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+        }
+        if (session.user.role !== 'SUPER_MASTER') {
+            return NextResponse.json({ error: 'Permisos insuficientes' }, { status: 403 });
         }
 
         const body = await req.json();
@@ -19,11 +23,12 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Faltan parámetros requeridos (país, denominación, año de emisión, título)' }, { status: 400 });
         }
 
-        // Usamos upsert para crear o actualizar el registro basado en la clave única
+        const paisNormalizado = resolvePaisKey(String(pais)) || String(pais);
+
         const infoBillete = await prisma.billeteInfo.upsert({
             where: {
                 pais_denominacion_anioEmision: {
-                    pais,
+                    pais: paisNormalizado,
                     denominacion,
                     anioEmision
                 }
@@ -34,7 +39,7 @@ export async function POST(req: Request) {
                 detalles: detalles || []
             },
             create: {
-                pais,
+                pais: paisNormalizado,
                 denominacion,
                 anioEmision,
                 titulo,
@@ -42,6 +47,8 @@ export async function POST(req: Request) {
                 detalles: detalles || []
             }
         });
+
+        revalidateTag('billetes');
 
         return NextResponse.json({ success: true, info: infoBillete, message: 'Información de seguridad guardada exitosamente' });
 

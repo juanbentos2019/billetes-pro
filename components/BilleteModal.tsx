@@ -72,7 +72,7 @@ export default function BilleteModal({ isOpen, onClose, imagenFrente, imagenDors
   return (
     // Contenedor principal del modal (overlay oscuro).
     <div
-      className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4" // Fijo, cubre toda la pantalla, fondo oscuro, centrado con Flexbox.
+      role="dialog" aria-modal="true" aria-label="Vista ampliada del billete" className="fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4" // Fijo, cubre toda la pantalla, fondo oscuro, centrado con Flexbox.
       onClick={onClose} // Cierra el modal si se hace clic en el fondo oscuro.
     >
       {/* Contenedor del contenido del modal. */}
@@ -81,7 +81,7 @@ export default function BilleteModal({ isOpen, onClose, imagenFrente, imagenDors
         onClick={(e) => e.stopPropagation()} // Evita que el clic en el contenido cierre el modal.
       >
         {/* Contenedor con perspectiva para el efecto 3D del giro. */}
-        <div className="relative w-full aspect-[16/8] perspective-container cursor-pointer" onClick={handleFlip}>
+        <button type="button" className="relative w-full aspect-[16/8] perspective-container cursor-pointer block text-left" onClick={handleFlip} aria-label="Voltear billete entre anverso y reverso">
           {/* Elemento que aplica la rotación 3D. */}
           <div className="flipper" style={{ transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)' }}>
             {/* Cara frontal del billete. */}
@@ -90,8 +90,9 @@ export default function BilleteModal({ isOpen, onClose, imagenFrente, imagenDors
                 src={imagenFrente}                     // Ruta de la imagen del anverso.
                 alt="Billete ampliado - Anverso"     // Texto alternativo para accesibilidad.
                 fill                                 // Rellena el contenedor padre.
+                sizes="(max-width: 1024px) 95vw, 1200px"
                 className="object-contain"           // Asegura que la imagen se vea completa sin deformarse.
-                quality={100}                        // Máxima calidad de imagen.
+                quality={85}                         // Alta calidad con peso optimizado.
                 priority                             // Carga esta imagen con prioridad.
               />
               {/* --- MARCA DE AGUA AÑADIDA --- */}
@@ -103,15 +104,16 @@ export default function BilleteModal({ isOpen, onClose, imagenFrente, imagenDors
                 src={imagenDorso}                      // Ruta de la imagen del reverso.
                 alt="Billete ampliado - Reverso"      // Texto alternativo.
                 fill
+                sizes="(max-width: 1024px) 95vw, 1200px"
                 className="object-contain"
-                quality={100}
+                quality={85}
                 priority
               />
               {/* --- MARCA DE AGUA AÑADIDA --- */}
               <span className="watermark-specimen">Specimen</span>
             </div>
           </div>
-        </div>
+        </button>
         {/* Botón para girar el billete. */}
         <button
           onClick={handleFlip}

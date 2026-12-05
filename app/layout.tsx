@@ -1,5 +1,8 @@
 import type { Metadata } from 'next'
-import { Poppins, Roboto } from 'next/font/google' // Se elimina la fuente 'Inter' que no se usa.
+import { Poppins, Roboto } from 'next/font/google'
+import { cookies } from 'next/headers'
+import { getServerSession } from 'next-auth'
+import { authOptions } from '@/lib/auth'
 import './globals.css'
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -42,24 +45,26 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode
 }) {
+  const cookieStore = cookies();
+  const hasSessionCookie =
+    cookieStore.has('next-auth.session-token') ||
+    cookieStore.has('__Secure-next-auth.session-token');
+
+  const session = hasSessionCookie ? await getServerSession(authOptions) : null;
+
   return (
-    // Se mantienen las variables de las fuentes en <html>
     <html lang="es" className={`${poppins.variable} ${roboto.variable}`}>
-      {/* ***** CAMBIO CLAVE *****
-        Se aplica la clase de la fuente 'poppins' al body, que es la principal
-        definida en tu CSS, eliminando la clase conflictiva de 'inter'.
-      */}
       <body className={poppins.className}>
-        <Providers>
+        <Providers session={session}>
           <Header />
-          <ImpersonationBanner />
+          {session && <ImpersonationBanner />}
           <main className="pt-16">
-            <ExpirationAlert />
+            {session && <ExpirationAlert />}
             {children}
           </main>
           <Footer />

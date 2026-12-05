@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { BilleteVersion } from '@/types/billetes';
+import { useUI } from '@/components/UIProvider';
 
 interface BilleteInfoModalProps {
     isOpen: boolean;
@@ -13,18 +14,15 @@ interface BilleteInfoModalProps {
 }
 
 export default function BilleteInfoModal({ isOpen, onClose, pais, denominacion, version, onSaved }: BilleteInfoModalProps) {
+    const { toast } = useUI();
     const [isLoading, setIsLoading] = useState(false);
     const [titulo, setTitulo] = useState('');
     const [contenido, setContenido] = useState('');
     const [detalles, setDetalles] = useState<{ imagen: string, texto: string }[]>([{ imagen: '', texto: '' }]);
 
     useEffect(() => {
-        if (isOpen) {
-            setTitulo(version.infoSec?.titulo || '');
-            setContenido(version.infoSec?.contenido || '');
-            setDetalles(version.infoSec?.detalles?.length ? [...version.infoSec.detalles] : [{ imagen: '', texto: '' }]);
-        }
-    }, [isOpen, version]);
+        if (isOpen) { setTitulo(version.infoSec?.titulo || ''); setContenido(version.infoSec?.contenido || ''); setDetalles(version.infoSec?.detalles?.length ? [...version.infoSec.detalles] : [{ imagen: '', texto: '' }]); const handleKeyDown = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); }; document.addEventListener('keydown', handleKeyDown); return () => document.removeEventListener('keydown', handleKeyDown); }
+    }, [isOpen, version, onClose]);
 
     if (!isOpen) return null;
 
@@ -66,15 +64,15 @@ export default function BilleteInfoModal({ isOpen, onClose, pais, denominacion, 
             });
 
             if (res.ok) {
-                alert('Información de seguridad guardada con éxito.');
+                toast('Información de seguridad guardada con éxito.', 'success');
                 onSaved(titulo, contenido, detallesFiltrados);
                 onClose();
             } else {
-                alert('Hubo un error al guardar la información.');
+                toast('Hubo un error al guardar la información.', 'error');
             }
         } catch (error) {
             console.error(error);
-            alert('Error crítico de red.');
+            toast('Error crítico de red.', 'error');
         } finally {
             setIsLoading(false);
         }
@@ -99,17 +97,17 @@ export default function BilleteInfoModal({ isOpen, onClose, pais, denominacion, 
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in transition-all"
+            role="dialog" aria-modal="true" aria-labelledby="billete-info-modal-title" className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 animate-fade-in transition-all"
             onClick={handleBackdropClick}
         >
             <div className="bg-slate-800 border border-slate-700 w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-xl shadow-2xl animate-fade-in-scale">
                 <div className="sticky top-0 bg-slate-800 border-b border-slate-700/50 p-6 flex justify-between items-center z-10 rounded-t-xl">
                     <div>
-                        <h2 className="text-2xl font-bold text-white mb-1">Info de Seguridad</h2>
+                        <h2 id="billete-info-modal-title" className="text-2xl font-bold text-white mb-1">Info de Seguridad</h2>
                         <p className="text-sm text-primary">{denominacion} - Versión {version.anioEmision}</p>
                     </div>
                     <button
-                        onClick={onClose}
+                        type="button" aria-label="Cerrar modal de información de seguridad" onClick={onClose}
                         className="p-2 hover:bg-slate-700 rounded-full transition-colors text-slate-400 hover:text-white"
                         title="Cerrar"
                     >
@@ -191,7 +189,8 @@ export default function BilleteInfoModal({ isOpen, onClose, pais, denominacion, 
                                     <button
                                         type="button"
                                         onClick={() => removeDetalle(idx)}
-                                        className="absolute top-2 right-2 p-1.5 text-slate-500 hover:text-red-400 hover:bg-slate-700 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+                                        aria-label={`Eliminar bloque ${idx + 1}`}
+                                        className="absolute top-2 right-2 p-1.5 text-slate-400 hover:text-red-400 hover:bg-slate-700 rounded-lg transition-colors opacity-80 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100"
                                         title="Eliminar bloque"
                                     >
                                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>

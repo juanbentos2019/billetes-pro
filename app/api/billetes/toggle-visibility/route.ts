@@ -1,15 +1,19 @@
 import { NextResponse } from 'next/server';
+import { revalidateTag } from 'next/cache';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
+import { resolvePaisKey } from '@/lib/billetes-service';
 
 export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
 
-        // Protección middleware: Solo SUPER_MASTER puede ocultar o revelar billetes
-        if (!session || session.user.role !== 'SUPER_MASTER') {
+        if (!session || session.error) {
             return NextResponse.json({ error: 'No autorizado' }, { status: 401 });
+        }
+        if (session.user.role !== 'SUPER_MASTER') {
+            return NextResponse.json({ error: 'Permisos insuficientes' }, { status: 403 });
         }
 
         const body = await req.json();
@@ -19,11 +23,12 @@ export async function POST(req: Request) {
             return NextResponse.json({ error: 'Faltan parámetros requeridos (pais, denominacion, anioEmision)' }, { status: 400 });
         }
 
-        // Buscar si el billete ya está oculto
+        const paisNormalizado = resolvePaisKey(String(pais)) || String(pais);
+
         const billeteExistente = await prisma.billeteOculto.findUnique({
             where: {
                 pais_denominacion_anioEmision: {
-                    pais,
+                    pais: paisNormalizado,
                     denominacion,
                     anioEmision
                 }
@@ -31,20 +36,20 @@ export async function POST(req: Request) {
         });
 
         if (billeteExistente) {
-            // Si ya está oculto, lo REVELAMOS (borrando el registro)
             await prisma.billeteOculto.delete({
                 where: { id: billeteExistente.id }
             });
+            revalidateTag('billetes');
             return NextResponse.json({ success: true, isHidden: false, message: 'Billete re-activado y ahora visible para todos' });
         } else {
-            // Si NO está oculto, lo OCULTAMOS (creando el registro)
             await prisma.billeteOculto.create({
                 data: {
-                    pais,
+                    pais: paisNormalizado,
                     denominacion,
                     anioEmision
                 }
             });
+            revalidateTag('billetes');
             return NextResponse.json({ success: true, isHidden: true, message: 'Billete ocultado exitosamente para cajeros' });
         }
 

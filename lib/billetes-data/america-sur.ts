@@ -545,6 +545,5 @@ export const billetesAmericaSur: Record<string, Billete[]> = {
         { anioEmision: '2021', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/venezuela/webp/venezuela_500bolivares_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/venezuela/webp/venezuela_500bolivares_anterior_dorso.webp' }
       ]
     }
-  ],
-  "Guayana Francesa": billetesEuro
+  ]
 };
