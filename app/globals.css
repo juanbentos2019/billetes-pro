@@ -74,7 +74,7 @@
 /* == 3. ESTILOS ESPECÍFICOS         == */
 /* ================================== */
 #mapa-mundial {
-  @apply h-[600px] w-full rounded-lg shadow-lg border border-slate-700/50;
+  @apply h-[380px] sm:h-[500px] lg:h-[600px] w-full rounded-lg shadow-lg border border-slate-700/50;
   background: radial-gradient(circle at 50% 45%, #111c33 0%, #0b1220 75%, #070c17 100%);
 }
 

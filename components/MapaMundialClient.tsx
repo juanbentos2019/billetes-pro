@@ -79,6 +79,8 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
   const paisSeleccionadoRef = useRef(paisSeleccionado);
   const paisesSetRef = useRef<Set<string>>(new Set(paisesConBilletes));
   const [regionActiva, setRegionActiva] = useState<string>('mundo');
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [touchDragEnabled, setTouchDragEnabled] = useState(false);
 
   useEffect(() => {
     onPaisSeleccionadoRef.current = onPaisSeleccionado;
@@ -96,18 +98,29 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
   useEffect(() => {
     if (!mapContainerRef.current || mapRef.current) return;
 
+    const coarsePointer = typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches;
+    setIsTouchDevice(coarsePointer);
+
     const bounds = L.latLngBounds(L.latLng(-90, -180), L.latLng(90, 180));
     const map = L.map(mapContainerRef.current, {
       maxBounds: bounds,
       maxBoundsViscosity: 1.0,
       scrollWheelZoom: false,
       doubleClickZoom: false,
+      dragging: !coarsePointer,
       maxZoom: 8,
     });
 
-    // Evitar trampa de scroll: habilitar zoom con rueda solo tras interactuar con el mapa
+    // En móvil con drag desactivado, permitir scroll vertical fluido de la página
+    if (coarsePointer && mapContainerRef.current) {
+      mapContainerRef.current.style.touchAction = 'pan-y';
+    }
+
+    // Evitar trampa de scroll en desktop: habilitar zoom con rueda solo tras interactuar con el mapa
     map.on('click', () => {
-      map.scrollWheelZoom.enable();
+      if (!coarsePointer) {
+        map.scrollWheelZoom.enable();
+      }
     });
     map.on('mouseout', () => {
       map.scrollWheelZoom.disable();
@@ -135,11 +148,13 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
             const paisEspanol = nombresPaisesCompleto[countryName] || countryName;
             const tieneBilletes = paisesSetRef.current.has(paisEspanol);
 
-            layer.bindTooltip(buildTooltipHtml(paisEspanol, tieneBilletes), {
-              sticky: true,
-              direction: 'top',
-              offset: [0, -8],
-            });
+            if (!coarsePointer) {
+              layer.bindTooltip(buildTooltipHtml(paisEspanol, tieneBilletes), {
+                sticky: true,
+                direction: 'top',
+                offset: [0, -8],
+              });
+            }
 
             if (tieneBilletes) {
               layer.on({
@@ -180,7 +195,7 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
           const coords = coordenadasPaises[pais];
           if (coords && mapRef.current) {
             const circleMarker = L.circleMarker([coords.lat, coords.lng], {
-              radius: 7,
+              radius: coarsePointer ? 9 : 7,
               fillColor: "#f59e0b",
               color: "#fff",
               weight: 1.5,
@@ -207,13 +222,15 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
                 if (mapRef.current) {
                   mapRef.current.getContainer().style.cursor = '';
                 }
-                circleMarker.setStyle({ radius: 7, weight: 1.5, fillOpacity: 0.9 });
+                circleMarker.setStyle({ radius: coarsePointer ? 9 : 7, weight: 1.5, fillOpacity: 0.9 });
               }
             });
-            circleMarker.bindTooltip(buildTooltipHtml(pais, true), {
-              direction: 'top',
-              offset: [0, -8],
-            });
+            if (!coarsePointer) {
+              circleMarker.bindTooltip(buildTooltipHtml(pais, true), {
+                direction: 'top',
+                offset: [0, -8],
+              });
+            }
           }
         });
 
@@ -238,6 +255,21 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
     };
   }, []);
 
+  // Sincronizar modo arrastre en dispositivos táctiles
+  useEffect(() => {
+    const map = mapRef.current;
+    const container = mapContainerRef.current;
+    if (!map || !container || !isTouchDevice) return;
+
+    if (touchDragEnabled) {
+      map.dragging.enable();
+      container.style.touchAction = 'none';
+    } else {
+      map.dragging.disable();
+      container.style.touchAction = 'pan-y';
+    }
+  }, [touchDragEnabled, isTouchDevice]);
+
   // Efecto para manejar el estilo y el vuelo del mapa
   useEffect(() => {
     const map = mapRef.current;
@@ -259,6 +291,7 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
 
   const handleResetView = () => {
     setRegionActiva('mundo');
+    setTouchDragEnabled(false);
     onPaisSeleccionadoRef.current('');
     const map = mapRef.current;
     if (map && map.options.maxBounds) {
@@ -296,7 +329,7 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
               key={region.id}
               type="button"
               onClick={() => handleSelectRegion(region)}
-              className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-colors ${
+              className={`px-3 sm:px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-colors ${
                 isActive
                   ? 'bg-primary text-white border-primary shadow-md shadow-primary/30'
                   : 'bg-slate-800/90 text-slate-300 border-slate-700 hover:bg-slate-700 hover:text-white'
@@ -312,25 +345,44 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
         <div
           ref={mapContainerRef}
           id="mapa-mundial"
-          className="h-[600px] w-full rounded-lg shadow-lg z-0 bg-slate-900"
+          className="h-[380px] sm:h-[500px] lg:h-[600px] w-full rounded-lg shadow-lg z-0 bg-slate-900"
         />
 
-        {/* Controles y leyenda en esquina inferior izquierda */}
-        <div className="absolute bottom-4 left-4 z-[400] flex flex-col items-start gap-2">
-          <button
-            type="button"
-            onClick={handleResetView}
-            aria-label="Restablecer vista del mapa mundial"
-            title="Ver mapa completo y deseleccionar país"
-            className="flex items-center gap-2 px-3.5 py-2 bg-slate-800/90 hover:bg-slate-700 text-white text-sm font-semibold rounded-lg border border-slate-600/80 shadow-lg backdrop-blur-sm transition-colors"
-          >
-            <span aria-hidden="true">🌍</span>
-            <span>Ver mundo</span>
-          </button>
+        {/* Botón ver mundo y toggle táctil para evitar trampa de scroll */}
+        <div className="absolute bottom-3 left-3 z-[400] flex flex-col items-start gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={handleResetView}
+              aria-label="Restablecer vista del mapa mundial"
+              title="Ver mapa completo y deseleccionar país"
+              className="flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 bg-slate-800/90 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold rounded-lg border border-slate-600/80 shadow-lg backdrop-blur-sm transition-colors"
+            >
+              <span aria-hidden="true">🌍</span>
+              <span>Ver mundo</span>
+            </button>
 
+            {isTouchDevice && (
+              <button
+                type="button"
+                onClick={() => setTouchDragEnabled((prev) => !prev)}
+                aria-pressed={touchDragEnabled}
+                className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg border shadow-lg backdrop-blur-sm transition-colors ${
+                  touchDragEnabled
+                    ? 'bg-amber-500 text-slate-950 border-amber-300'
+                    : 'bg-slate-800/90 text-slate-200 border-slate-600/80'
+                }`}
+              >
+                <span aria-hidden="true">{touchDragEnabled ? '🔓' : '✋'}</span>
+                <span>{touchDragEnabled ? 'Scrollear página' : 'Mover mapa'}</span>
+              </button>
+            )}
+          </div>
+
+          {/* Leyenda en escritorio dentro del mapa */}
           <div
             aria-label="Leyenda del mapa"
-            className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 bg-slate-900/85 border border-slate-700/80 rounded-lg shadow-lg backdrop-blur-sm text-xs text-slate-200"
+            className="hidden sm:flex flex-wrap items-center gap-x-3 gap-y-1.5 px-3 py-2 bg-slate-900/85 border border-slate-700/80 rounded-lg shadow-lg backdrop-blur-sm text-xs text-slate-200"
           >
             <span className="inline-flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-sm bg-emerald-500/80 border border-emerald-300" />
@@ -350,6 +402,29 @@ export default function MapaMundial({ paisesConBilletes, onPaisSeleccionado, pai
             </span>
           </div>
         </div>
+      </div>
+
+      {/* Leyenda compacta debajo del mapa en móvil para no tapar países */}
+      <div
+        aria-label="Leyenda del mapa"
+        className="flex sm:hidden flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-3 py-2 bg-slate-800/70 border border-slate-700/70 rounded-lg text-[11px] text-slate-300"
+      >
+        <span className="inline-flex items-center gap-1">
+          <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500/80 border border-emerald-300" />
+          Disponible
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="w-2.5 h-2.5 rounded-sm bg-amber-500/90 border border-amber-200" />
+          Seleccionado
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 border border-white" />
+          Islas
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <span className="w-2.5 h-2.5 rounded-sm bg-slate-700 border border-slate-500" />
+          Sin billetes
+        </span>
       </div>
     </div>
   );

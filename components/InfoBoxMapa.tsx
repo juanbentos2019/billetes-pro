@@ -22,7 +22,7 @@ export default function InfoBoxMapa({ pais, onScrollClick, onClose }: Props) {
     <div
       role="region"
       aria-label={`País seleccionado: ${nombre}`}
-      className="absolute bottom-3 inset-x-3 mx-auto max-w-sm sm:bottom-auto sm:top-3 sm:right-3 sm:left-auto sm:mx-0 sm:w-64 bg-slate-800/95 backdrop-blur-md border border-slate-600/80 rounded-xl p-3.5 shadow-2xl z-[1000] animate-fade-in-scale"
+      className="mt-3 w-full sm:mt-0 sm:absolute sm:top-14 sm:right-3 sm:left-auto sm:w-64 bg-slate-800/95 backdrop-blur-md border border-slate-600/80 rounded-xl p-3.5 shadow-2xl z-[1000] animate-fade-in-scale"
     >
       <div className="flex items-start justify-between gap-2 mb-3">
         <div className="flex items-center gap-2.5 min-w-0">
@@ -60,7 +60,7 @@ export default function InfoBoxMapa({ pais, onScrollClick, onClose }: Props) {
       <button
         type="button"
         onClick={onScrollClick}
-        className="w-full px-3 py-2 bg-primary hover:bg-indigo-500 text-white font-semibold rounded-lg transition-colors text-sm flex items-center justify-center gap-1.5"
+        className="w-full px-3 py-2.5 sm:py-2 bg-primary hover:bg-indigo-500 text-white font-semibold rounded-lg transition-colors text-sm flex items-center justify-center gap-1.5 shadow-lg shadow-primary/25"
       >
         <span>Ver Billetes</span>
         <span aria-hidden="true">↓</span>

@@ -9,7 +9,7 @@ import InfoBoxMapa from '@/components/InfoBoxMapa';
 
 const MapaMundial = dynamic(() => import('@/components/MapaMundialClient'), {
     ssr: false,
-    loading: () => <div className="h-[600px] w-full bg-slate-800 animate-pulse rounded-lg" />
+    loading: () => <div className="h-[380px] sm:h-[500px] lg:h-[600px] w-full bg-slate-800 animate-pulse rounded-lg" />
 });
 
 interface HomeClientProps {
@@ -62,10 +62,10 @@ export default function HomeClient({ stats, paisesConBilletes, initialPais = '' 
 
             <section
                 id="mapa-section"
-                className="py-12 bg-slate-900 min-h-screen flex flex-col justify-center"
+                className="py-8 md:py-12 bg-slate-900 scroll-mt-16"
             >
                 <div className="container mx-auto px-4">
-                    <h2 className="text-3xl font-bold text-center mb-8 text-primary">
+                    <h2 className="text-2xl sm:text-3xl font-bold text-center mb-4 sm:mb-8 text-primary">
                         Selecciona un País en el Mapa
                     </h2>
                     <div className="relative">
@@ -89,7 +89,7 @@ export default function HomeClient({ stats, paisesConBilletes, initialPais = '' 
 
             <section
                 id="billetes-section"
-                className="py-12 bg-slate-800 flex flex-col justify-center"
+                className="py-10 md:py-12 bg-slate-800 scroll-mt-16 flex flex-col justify-center"
             >
                 <div className="container mx-auto px-4">
                     <BilleteSelector
