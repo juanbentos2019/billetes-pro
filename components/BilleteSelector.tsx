@@ -14,7 +14,18 @@ import { useSession } from 'next-auth/react';
 import { useUI } from './UIProvider';
 
 const CLIENT_CACHE_TTL_MS = 5 * 60 * 1000;
+const normalizeText = (text: string) =>
+  text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 const billetesClientCache = new Map<string, { data: Billete[]; timestamp: number }>();
+
+const PAISES_DESTACADOS = [
+  { key: 'USA', label: 'Estados Unidos', code: 'us' },
+  { key: 'España', label: 'Eurozona', code: 'eu' },
+  { key: 'Argentina', label: 'Argentina', code: 'ar' },
+  { key: 'Brasil', label: 'Brasil', code: 'br' },
+  { key: 'Inglaterra', label: 'Reino Unido', code: 'gb' },
+  { key: 'Japon', label: 'Japón', code: 'jp' },
+];
 
 interface Props {
   paisSeleccionado: string;
@@ -48,11 +59,13 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
     return nombreA.localeCompare(nombreB, 'es');
   }), []);
 
-  const paisesFiltrados = terminoBusqueda === ''
-    ? paises
-    : paises.filter(pais =>
-      nombresPaises[pais].toLowerCase().includes(terminoBusqueda.toLowerCase())
+  const paisesFiltrados = useMemo(() => {
+    const query = normalizeText(terminoBusqueda.trim());
+    if (!query) return paises;
+    return paises.filter((pais) =>
+      normalizeText(nombresPaises[pais] || pais).includes(query)
     );
+  }, [paises, terminoBusqueda]);
 
   const isSuperMaster = session?.user?.role === 'SUPER_MASTER';
 
@@ -116,16 +129,29 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
 
 
   useEffect(() => {
-    if (favoritoPendiente && billetes.length > 0) {
+    if (billetes.length === 0) return;
+
+    if (favoritoPendiente) {
       const billete = billetes.find(b => b.denominacion === favoritoPendiente.denominacion);
       if (billete) {
         setBilleteSeleccionado(billete);
         setVersionSeleccionada(favoritoPendiente.version);
         setAnimationKey(prevKey => prevKey + 1);
+        setErrorFrente(false);
+        setErrorDorso(false);
       }
       setFavoritoPendiente(null);
+      return;
     }
-  }, [billetes, favoritoPendiente]);
+
+    if (!billeteSeleccionado) {
+      setBilleteSeleccionado(billetes[0]);
+      setVersionSeleccionada(0);
+      setAnimationKey(prevKey => prevKey + 1);
+      setErrorFrente(false);
+      setErrorDorso(false);
+    }
+  }, [billetes, favoritoPendiente, billeteSeleccionado]);
 
   const seleccionarBillete = (billete: Billete) => {
     setBilleteSeleccionado(billete);
@@ -182,7 +208,7 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
 
     return (
       <div className="flex items-baseline gap-2 flex-wrap">
-        <p><strong>Valor en USD (aprox):</strong> {valorConvertido}</p>
+        <p><strong>{codigoMoneda === 'USD' ? 'Valor en USD:' : `Valor en USD (aprox. desde ${codigoMoneda}):`}</strong> {valorConvertido}</p>
         <a
           href="https://www.exchangerate-api.com"
           target="_blank"
@@ -201,26 +227,52 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
     <div className="space-y-8">
       <div className="flex flex-wrap justify-between items-center gap-4">
         <h2 className="text-3xl font-bold text-primary">Explora Billetes por País</h2>
-        <FavoritosManager
-          paisActual={paisSeleccionado}
-          billeteActual={billeteSeleccionado}
-          versionActual={versionSeleccionada}
-          onSelectFavorito={handleSelectFavorito}
-        />
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => document.getElementById('mapa-section')?.scrollIntoView({ behavior: 'smooth' })}
+            className="px-3.5 py-2 bg-slate-700 hover:bg-slate-600 text-slate-200 font-semibold rounded-lg transition-colors text-sm"
+            title="Subir al mapa mundial"
+          >
+            ↑ Mapa
+          </button>
+          <FavoritosManager
+            paisActual={paisSeleccionado}
+            billeteActual={billeteSeleccionado}
+            versionActual={versionSeleccionada}
+            onSelectFavorito={handleSelectFavorito}
+          />
+        </div>
       </div>
 
       <div className="relative">
         <label htmlFor="buscador-pais" className="block text-lg font-semibold mb-2">
           Buscar y seleccionar un país:
         </label>
-        <Combobox value={paisSeleccionado} onChange={setPaisSeleccionado}>
-          <Combobox.Input
-            id="buscador-pais"
-            onChange={(event) => setTerminoBusqueda(event.target.value)}
-            displayValue={(paisKey: string) => nombresPaises[paisKey] || ''}
-            className="w-full p-3 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary"
-            placeholder="Escribe para buscar..."
-          />
+        <Combobox value={paisSeleccionado} onChange={(pais: string) => { setPaisSeleccionado(pais); setTerminoBusqueda(''); }}>
+          <div className="relative">
+            <Combobox.Input
+              id="buscador-pais"
+              onChange={(event) => setTerminoBusqueda(event.target.value)}
+              displayValue={(paisKey: string) => nombresPaises[paisKey] || ''}
+              className="w-full p-3 pr-10 bg-slate-700 border border-slate-600 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-primary"
+              placeholder="Escribe para buscar (ej: Peru, Mexico, Espana)..."
+            />
+            {(paisSeleccionado || terminoBusqueda) && (
+              <button
+                type="button"
+                onClick={() => {
+                  setTerminoBusqueda('');
+                  setPaisSeleccionado('');
+                }}
+                aria-label="Limpiar búsqueda y selección de país"
+                title="Limpiar"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-slate-400 hover:text-white hover:bg-slate-600/80 rounded-md transition-colors leading-none"
+              >
+                ✕
+              </button>
+            )}
+          </div>
           <Combobox.Options className="absolute z-10 mt-1 max-h-60 w-full overflow-auto rounded-md bg-slate-700 py-1 text-base shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none sm:text-sm">
             {paisesFiltrados.length === 0 && terminoBusqueda !== '' ? (
               <div className="relative cursor-default select-none py-2 px-4 text-gray-400">
@@ -253,6 +305,26 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
             )}
           </Combobox.Options>
         </Combobox>
+        <div className="flex flex-wrap items-center gap-2 mt-3" aria-label="Países frecuentes">
+          <span className="text-xs text-slate-400 mr-1">Populares:</span>
+          {PAISES_DESTACADOS.map((item) => {
+            const active = paisSeleccionado === item.key;
+            return (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => {
+                  setTerminoBusqueda('');
+                  setPaisSeleccionado(item.key);
+                }}
+                className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium border transition-colors ${active ? 'bg-primary/20 border-primary text-white' : 'bg-slate-700/60 border-slate-600 text-slate-300 hover:bg-slate-700 hover:text-white'}`}
+              >
+                <Image src={`https://flagcdn.com/w20/${item.code}.png`} alt="" width={16} height={11} className="rounded-[2px] object-cover" />
+                <span>{item.label}</span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {paisSeleccionado && (
@@ -269,6 +341,23 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                 />
               )}
               <h3 className="text-xl font-bold">{nombresPaises[paisSeleccionado] || paisSeleccionado}</h3>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(window.location.href);
+                    toast('Enlace del país copiado al portapapeles', 'success');
+                  } catch {
+                    toast('No se pudo copiar el enlace', 'error');
+                  }
+                }}
+                aria-label="Copiar enlace directo de este país"
+                title="Copiar enlace compartible"
+                className="ml-1 inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded-md bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-600 transition-colors"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+                <span>Compartir</span>
+              </button>
             </div>
             <p className="text-gray-400 text-center text-sm">
               {paisesEuro.includes(paisSeleccionado) && 'Este país utiliza el Euro como moneda oficial.'}

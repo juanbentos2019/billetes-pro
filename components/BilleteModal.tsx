@@ -19,7 +19,7 @@ export default function BilleteModal({ isOpen, onClose, imagenFrente, imagenDors
   useEffect(() => {
     // Función interna para manejar el cierre del modal con la tecla 'Escape'.
     const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose(); // Si se presiona 'Escape', llama a la función onClose.
+      if (e.key === 'Escape') { onClose(); } else if (e.key === ' ' || e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setIsFlipped((prev) => !prev); }
     };
 
     // Busca en el DOM el elemento del header para aplicarle estilos.
@@ -115,6 +115,7 @@ export default function BilleteModal({ isOpen, onClose, imagenFrente, imagenDors
           </div>
         </button>
         {/* Botón para girar el billete. */}
+        <div className="flex flex-col items-center gap-1.5">
         <button
           onClick={handleFlip}
           className="px-6 py-2 bg-primary hover:bg-primary/80 text-white font-semibold rounded-lg shadow-lg transition-all"
@@ -122,6 +123,8 @@ export default function BilleteModal({ isOpen, onClose, imagenFrente, imagenDors
         >
           Girar Billete
         </button>
+        <p className="text-xs text-slate-400">Usá Espacio o ← / → para girar y Esc para cerrar</p>
+        </div>
       </div>
       {/* Botón para cerrar el modal. */}
       <button
