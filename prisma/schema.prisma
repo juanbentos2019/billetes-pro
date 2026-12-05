@@ -2,6 +2,7 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// Cuenta Supabase: juanbentosportfolio@gmail.com (Proyecto: nejxauivojedsvqsytkl)
 datasource db {
   provider  = "postgresql"
   url       = env("DATABASE_URL")
@@ -127,6 +128,22 @@ model BilleteInfo {
 
   // Solo puede existir UN bloque de información por cada versión de billete
   @@unique([pais, denominacion, anioEmision])
+}
+
+// Billetes o versiones agregadas desde el panel admin (soft-hide via activo=false, nunca se borran)
+model BilleteCustom {
+  id           String   @id @default(cuid())
+  pais         String
+  denominacion String
+  anioEmision  String
+  imagenFrente String
+  imagenDorso  String
+  activo       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([pais, denominacion, anioEmision])
+  @@index([pais, activo])
 }
 
 // Modelo para Contactos de Ventas Corporativas

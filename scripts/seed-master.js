@@ -4,23 +4,37 @@ const bcrypt = require('bcryptjs');
 const prisma = new PrismaClient();
 
 async function main() {
-    const hashedPassword = await bcrypt.hash('Master123!', 10);
+    const email = (process.env.SEED_MASTER_EMAIL || 'juanbentosportfolio@gmail.com').trim().toLowerCase();
+    const rawPassword = process.env.SEED_MASTER_PASSWORD;
+    const nombre = process.env.SEED_MASTER_NAME || 'Juan B';
+
+    if (!rawPassword) {
+        throw new Error('Definí SEED_MASTER_PASSWORD en el entorno antes de ejecutar este script.');
+    }
+
+    const hashedPassword = await bcrypt.hash(rawPassword, 10);
 
     const superMaster = await prisma.user.upsert({
-        where: { email: 'admin@billetesSaaS.com' },
-        update: {},
-        create: {
-            email: 'admin@billetesSaaS.com',
+        where: { email },
+        update: {
             password: hashedPassword,
-            nombre: 'Juan B',
+            nombre,
             role: 'SUPER_MASTER',
+            activo: true,
+        },
+        create: {
+            email,
+            password: hashedPassword,
+            nombre,
+            role: 'SUPER_MASTER',
+            activo: true,
         },
     });
 
-    console.log('--- USUARIO MASTER CREADO ---');
+    console.log('--- USUARIO MASTER LISTO ---');
     console.log('Email:', superMaster.email);
-    console.log('Password: Master123!');
     console.log('Rol:', superMaster.role);
+    console.log('Activo:', superMaster.activo);
 }
 
 main()

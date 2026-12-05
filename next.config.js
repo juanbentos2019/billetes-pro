@@ -12,8 +12,7 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'ihbcuymzbjjqs24e.public.blob.vercel-storage.com',
-        pathname: '/billetes/**',
+        hostname: '*.public.blob.vercel-storage.com',
       },
       {
         protocol: 'https',

@@ -7,6 +7,7 @@ export interface BilleteVersion {
   caracteristicas?: string[];
   seguridad?: string[];
   isHidden?: boolean;
+  isCustom?: boolean;
   infoSec?: {
     titulo: string;
     contenido?: string;

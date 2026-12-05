@@ -24,13 +24,43 @@ export async function POST(req: Request) {
         }
 
         const paisNormalizado = resolvePaisKey(String(pais)) || String(pais);
+        const denomStr = String(denominacion).trim();
+        const anioStr = String(anioEmision).trim();
 
+        // Si corresponde a un billete agregado desde el admin, alternar su campo activo (soft-hide, nunca borrar)
+        const billeteCustom = await prisma.billeteCustom.findUnique({
+            where: {
+                pais_denominacion_anioEmision: {
+                    pais: paisNormalizado,
+                    denominacion: denomStr,
+                    anioEmision: anioStr,
+                }
+            }
+        });
+
+        if (billeteCustom) {
+            const updated = await prisma.billeteCustom.update({
+                where: { id: billeteCustom.id },
+                data: { activo: !billeteCustom.activo },
+            });
+            revalidateTag('billetes');
+            const isHidden = !updated.activo;
+            return NextResponse.json({
+                success: true,
+                isHidden,
+                message: isHidden
+                    ? 'Billete discontinuado y oculto para el público (conservado en la base de datos)'
+                    : 'Billete re-activado y ahora visible para todos'
+            });
+        }
+
+        // Billete base del catálogo estático: usar tabla BilleteOculto (sin borrar del código)
         const billeteExistente = await prisma.billeteOculto.findUnique({
             where: {
                 pais_denominacion_anioEmision: {
                     pais: paisNormalizado,
-                    denominacion,
-                    anioEmision
+                    denominacion: denomStr,
+                    anioEmision: anioStr,
                 }
             }
         });
@@ -45,12 +75,12 @@ export async function POST(req: Request) {
             await prisma.billeteOculto.create({
                 data: {
                     pais: paisNormalizado,
-                    denominacion,
-                    anioEmision
+                    denominacion: denomStr,
+                    anioEmision: anioStr,
                 }
             });
             revalidateTag('billetes');
-            return NextResponse.json({ success: true, isHidden: true, message: 'Billete ocultado exitosamente para cajeros' });
+            return NextResponse.json({ success: true, isHidden: true, message: 'Billete ocultado para el público (conservado en la base de datos)' });
         }
 
     } catch (error) {

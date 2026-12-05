@@ -30,13 +30,17 @@ export function resolvePaisKey(rawPais: string): string | null {
 
 const getCachedPaisMetadata = unstable_cache(
     async (paisKey: string) => {
-        const [billetesOcultos, infoBilletes] = await Promise.all([
+        const [billetesOcultos, infoBilletes, billetesCustom] = await Promise.all([
             prisma.billeteOculto.findMany({ where: { pais: paisKey } }),
             prisma.billeteInfo.findMany({ where: { pais: paisKey } }),
+            prisma.billeteCustom.findMany({
+                where: { pais: paisKey },
+                orderBy: { createdAt: 'asc' },
+            }),
         ]);
-        return { billetesOcultos, infoBilletes };
+        return { billetesOcultos, infoBilletes, billetesCustom };
     },
-    ['billetes-pais-metadata'],
+    ['billetes-pais-metadata-v2'],
     { revalidate: 300, tags: ['billetes'] }
 );
 
@@ -48,14 +52,22 @@ export async function getBilletesForPais(
     if (billetesBase.length === 0) return [];
 
     try {
-        const { billetesOcultos, infoBilletes } = includeHidden
+        const { billetesOcultos, infoBilletes, billetesCustom } = includeHidden
             ? {
                 billetesOcultos: await prisma.billeteOculto.findMany({ where: { pais: paisKey } }),
                 infoBilletes: await prisma.billeteInfo.findMany({ where: { pais: paisKey } }),
+                billetesCustom: await prisma.billeteCustom.findMany({
+                    where: { pais: paisKey },
+                    orderBy: { createdAt: 'asc' },
+                }),
             }
             : await getCachedPaisMetadata(paisKey);
 
-        if (billetesOcultos.length === 0 && infoBilletes.length === 0) {
+        if (
+            billetesOcultos.length === 0 &&
+            infoBilletes.length === 0 &&
+            billetesCustom.length === 0
+        ) {
             return billetesBase;
         }
 
@@ -68,12 +80,46 @@ export async function getBilletesForPais(
             infoMap.set(`${info.denominacion}|||${info.anioEmision}`, info);
         }
 
+        // Clonar base para fusionar versiones custom sin mutar el módulo
+        const billetesCombinados: Billete[] = billetesBase.map((b) => ({
+            ...b,
+            versiones: b.versiones.map((v) => ({ ...v })),
+        }));
+
+        for (const custom of billetesCustom) {
+            const targetDenom = custom.denominacion.trim();
+            const existing = billetesCombinados.find(
+                (b) => b.denominacion.toLowerCase() === targetDenom.toLowerCase()
+            );
+            const customVersion = {
+                anioEmision: custom.anioEmision,
+                imagenFrente: custom.imagenFrente,
+                imagenDorso: custom.imagenDorso,
+                isHidden: !custom.activo,
+                isCustom: true,
+            };
+
+            if (existing) {
+                const alreadyExists = existing.versiones.some(
+                    (v) => v.anioEmision === custom.anioEmision
+                );
+                if (!alreadyExists) {
+                    existing.versiones.push(customVersion);
+                }
+            } else {
+                billetesCombinados.push({
+                    denominacion: targetDenom,
+                    versiones: [customVersion],
+                });
+            }
+        }
+
         const billetesProcesados: Billete[] = [];
 
-        for (const billete of billetesBase) {
+        for (const billete of billetesCombinados) {
             const versionesProcesadas = billete.versiones.map((version) => {
                 const signature = `${billete.denominacion}|||${version.anioEmision}`;
-                const isHidden = hiddenSignatures.has(signature);
+                const isHidden = Boolean(version.isHidden) || hiddenSignatures.has(signature);
                 const infoAdicional = infoMap.get(signature);
 
                 const versionModificada = { ...version };
