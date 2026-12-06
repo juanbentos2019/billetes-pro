@@ -47,6 +47,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                         </Link>
                     )}
 
+                    {session.user.role === "SUPER_MASTER" && (
+                        <Link href="/admin/super/demo" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
+                            🖥️ Demo ERP (Dynatech)
+                        </Link>
+                    )}
+
                     <Link href="/admin/empresa" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition">
                         Mis Cajeros / Usuarios
                     </Link>
@@ -73,6 +79,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             </Link>
                             <Link href="/admin/super/billetes" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
                                 💵 Billetes
+                            </Link>
+                            <Link href="/admin/super/demo" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
+                                🖥️ Demo ERP
                             </Link>
                         </>
                     )}

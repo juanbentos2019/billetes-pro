@@ -131,6 +131,13 @@ export default async function SuperAdminPage() {
                         <span>💵</span>
                         Gestión de Billetes
                     </Link>
+                    <Link
+                        href="/admin/super/demo"
+                        className="flex items-center justify-center gap-2 bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/50 px-4 py-2 rounded-lg font-bold transition"
+                    >
+                        <span>🖥️</span>
+                        Demo ERP
+                    </Link>
                     <PanicButton />
                 </div>
             </div>

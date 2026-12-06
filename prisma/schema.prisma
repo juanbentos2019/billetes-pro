@@ -35,6 +35,7 @@ model Empresa {
   usuarios User[]
   tickets  Ticket[]
   apiKeys  ApiKey[]
+  apiUsage ApiUsageDaily[]
 }
 
 model User {
@@ -171,6 +172,28 @@ model ApiKey {
   empresaId String
   empresa   Empresa @relation(fields: [empresaId], references: [id], onDelete: Cascade)
 
+  usageLogs ApiUsageDaily[]
+
   createdAt DateTime @default(now())
+}
+
+// Registro diario agregado de consumo por API Key (para facturación y auditoría B2B)
+model ApiUsageDaily {
+  id        String   @id @default(cuid())
+  date      String   // YYYY-MM-DD (UTC)
+  endpoint  String   // Ej: "currencies:USD", "currencies:list", "billetes:Argentina"
+  count     Int      @default(0)
+
+  empresaId String
+  empresa   Empresa  @relation(fields: [empresaId], references: [id], onDelete: Cascade)
+
+  apiKeyId  String
+  apiKey    ApiKey   @relation(fields: [apiKeyId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([apiKeyId, date, endpoint])
+  @@index([empresaId, date])
 }
 

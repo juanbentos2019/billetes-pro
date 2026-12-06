@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { validateApiKey, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
+import { validateApiKey, recordApiUsage, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
 import { resolvePaisKey, getBilletesForPais } from '@/lib/billetes-service';
 
 const AUTH_CACHE_HEADERS = {
@@ -28,6 +28,8 @@ export async function GET(request: Request, { params }: { params: { pais: string
         }
 
         const billetesFiltrados = await getBilletesForPais(paisKey, false);
+
+        recordApiUsage(apiKey.empresaId, apiKey.id, `billetes:${paisKey}`);
 
         return NextResponse.json(
             {

@@ -37,3 +37,31 @@ export async function validateApiKey(request: Request) {
 
     return apiKey;
 }
+
+/**
+ * Registra de forma no bloqueante el consumo diario por API Key y endpoint.
+ */
+export function recordApiUsage(empresaId: string, apiKeyId: string, endpoint: string) {
+    const date = new Date().toISOString().slice(0, 10);
+    prisma.apiUsageDaily
+        .upsert({
+            where: {
+                apiKeyId_date_endpoint: {
+                    apiKeyId,
+                    date,
+                    endpoint,
+                },
+            },
+            create: {
+                empresaId,
+                apiKeyId,
+                date,
+                endpoint,
+                count: 1,
+            },
+            update: {
+                count: { increment: 1 },
+            },
+        })
+        .catch(() => {});
+}

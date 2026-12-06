@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { todosLosBilletes } from '@/lib/billetes-data/index';
-import { validateApiKey, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
+import { validateApiKey, recordApiUsage, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
 
 // GET /api/public/billetes — lista de todos los países disponibles
 export async function GET(request: Request) {
@@ -19,6 +19,8 @@ export async function GET(request: Request) {
             totalBilletes: todosLosBilletes[pais].length,
             endpoint: `/api/public/billetes/${encodeURIComponent(pais)}`,
         }));
+
+        recordApiUsage(apiKey.empresaId, apiKey.id, 'billetes:list');
 
         return NextResponse.json(
             {
