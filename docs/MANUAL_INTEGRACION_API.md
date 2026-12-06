@@ -1,35 +1,35 @@
 # Manual de Integración Técnica — API Billetes del Mundo (v1)
 
-**Destinatario:** Equipo de Ingeniería / Integraciones — Dynatech (Red de Cambios / RedPagos)  
-**Objetivo:** Permitir que el sistema ERP consulte en tiempo real los billetes vigentes (anverso, reverso, año/serie de emisión y medidas de seguridad) a partir del código ISO de la moneda seleccionada por el cajero durante una operación de compra/venta.
+**Destinatario:** Equipos de Ingeniería / Proveedores de Software ERP y Sistemas Cambiarios  
+**Objetivo:** Permitir que un sistema ERP consulte en tiempo real los billetes vigentes (anverso, reverso, año/serie de emisión y medidas de seguridad) a partir del código ISO de la moneda seleccionada por el cajero durante una operación de compra/venta.
 
 ---
 
-## 1. Arquitectura de Integración (Dentro de la pantalla de Dynatech)
+## 1. Arquitectura de Integración (Dentro de la pantalla del ERP)
 
-1. El cajero inicia una operación de cambio en el programa Dynatech y selecciona la moneda (por ejemplo `USD`, `EUR`, `BRL`, `ARS`, `UYU`).
+1. El cajero inicia una operación de cambio en el sistema ERP y selecciona la moneda (por ejemplo `USD`, `EUR`, `BRL`, `ARS`, `UYU`).
 2. En esa misma pantalla de operación (al seleccionar la moneda o al presionar **"Ver billete vigente"**), el sistema realiza una petición HTTPS `GET` al endpoint por moneda:
    - `GET /api/public/currencies/{CODE}` (ej. `/api/public/currencies/USD`)
 3. La API devuelve un JSON con todas las denominaciones vigentes, sus emisiones activas, las URLs `.webp` de anverso/reverso y las notas de seguridad (`infoSec`, cuando estén disponibles).
-4. El programa Dynatech muestra las denominaciones y renderiza las imágenes directamente dentro de su propia interfaz.
+4. El programa ERP muestra las denominaciones y renderiza las imágenes directamente dentro de su propia interfaz.
 
-> **Importante sobre vigencia:** El catálogo se mantiene curado centralmente. Las emisiones discontinuadas dejan de aparecer automáticamente en la API y las nuevas emisiones se incorporan sin que Dynatech tenga que actualizar código ni desplegar versiones nuevas del ERP.
+> **Importante sobre vigencia:** El catálogo se mantiene curado centralmente. Las emisiones discontinuadas dejan de aparecer automáticamente en la API y las nuevas emisiones se incorporan sin que el cliente tenga que actualizar código ni desplegar versiones nuevas del ERP.
 
 ---
 
-## 2. Entorno, Base URL y Requisitos de Red (Firewall / RedPagos)
+## 2. Entorno, Base URL y Requisitos de Red (Firewall / Proxy Corporativo)
 
-En puestos conectados bajo la infraestructura de red de **RedPagos**, el firewall/proxy corporativo debe permitir salida **HTTPS (puerto 443, TLS 1.2+)** hacia los siguientes dos hosts:
+En puestos conectados bajo redes corporativas o de corresponsalía financiera con firewall/proxy restringido, debe habilitarse salida **HTTPS (puerto 443, TLS 1.2+)** hacia los siguientes dos hosts:
 
 | Propósito | Host |
 |---|---|
 | **API JSON** | `https://billetes-pro1.vercel.app` *(o dominio productivo definitivo informado al dar de alta la cuenta)* |
 | **Imágenes CDN (.webp)** | `https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com` |
 
-### Notas para la red de RedPagos (cómo viaja la consulta por detrás)
-Visualmente el cajero siempre ve los billetes **dentro de la pantalla de Dynatech**, pero según cómo esté programado internamente el ERP hay dos maneras de conectarse por red:
-- **Si el servidor central de Dynatech hace la consulta (recomendado):** las PCs de cada cambio piden los datos al servidor de Dynatech (como con el resto del ERP) y solo el servidor de Dynatech necesita acceso HTTPS a nuestra API usando **una sola API Key**. Además, el servidor puede cachear las respuestas y evitar reglas de firewall en cada PC.
-- **Si la app instalada en cada PC consulta directo por Internet:** en las PCs de RedPagos deben estar habilitados por firewall los dos hosts indicados arriba. En este caso se recomienda asignar **una API Key por instalación/cambio** (todas agrupadas bajo la cuenta corporativa de Dynatech) para controlar el uso y poder revocar una clave puntual sin afectar a los demás cambios.
+### Notas para redes cerradas (cómo viaja la consulta por detrás)
+Visualmente el cajero siempre ve los billetes **dentro de la pantalla del ERP**, pero según cómo esté diseñado internamente el software hay dos maneras de conectarse por red:
+- **Si el servidor central del ERP hace la consulta (recomendado):** las PCs de cada puesto piden los datos al servidor interno de la aplicación y solo ese servidor necesita acceso HTTPS a nuestra API usando **una sola API Key**. Además, el servidor puede cachear las respuestas y evitar reglas de firewall en cada PC.
+- **Si la app instalada en cada PC consulta directo por Internet:** en cada puesto deben estar habilitados por firewall los dos hosts indicados arriba. En este caso se recomienda asignar **una API Key por instalación/sucursal** (todas agrupadas bajo la cuenta corporativa del cliente) para controlar el uso y poder revocar una clave puntual sin afectar al resto.
 
 ---
 
@@ -109,7 +109,7 @@ curl -X GET "https://billetes-pro1.vercel.app/api/public/currencies/USD" \
 
 #### Descripción de campos clave
 - `moneda`: Código ISO normalizado en mayúsculas.
-- `nombreMoneda`: Nombre legible en español para mostrar en el título del modal.
+- `nombreMoneda`: Nombre legible en español para mostrar en el título del visor.
 - `billetes[]`: Lista de denominaciones vigentes de esa moneda.
   - `denominacion`: Etiqueta de valor facial (ej. `"100 Dólares"`, `"1000 Pesos"`, `"50 Euros"`).
   - `versiones[]`: Series o años de emisión actualmente vigentes para esa denominación.
@@ -193,7 +193,7 @@ En caso de requerir consultar por país específico en lugar de moneda ISO:
 1. **Timeouts no bloqueantes:** Configurar un timeout máximo de **5 segundos** en el cliente HTTP. La ventana de billetes nunca debe trabar ni bloquear la operación de compra/venta si hay un corte momentáneo de red.
 2. **Caché local recomendada:**
    - La API responde con `Cache-Control: private, max-age=300, stale-while-revalidate=600`.
-   - Cachear el JSON por moneda al menos **5 a 30 minutos** en memoria/disco del ERP (o en el servidor central de Dynatech), y cachear las imágenes `.webp` descargadas en disco local de la PC por nombre de URL. De ese modo, las consultas repetidas de `USD` o `BRL` durante el turno serán instantáneas (`0 ms` de descarga).
+   - Cachear el JSON por moneda al menos **5 a 30 minutos** en memoria/disco del ERP (o en el servidor central), y cachear las imágenes `.webp` descargadas en disco local de la PC por nombre de URL. De ese modo, las consultas repetidas de `USD` o `BRL` durante el turno serán instantáneas (`0 ms` de descarga).
 3. **Renderizado de imágenes `.webp` en aplicaciones Windows (.NET / WinForms / WPF):**
    - La mayoría de las imágenes están optimizadas en formato **WebP** (~200 KB promedio).
    - Controles legacy de .NET Framework (`System.Windows.Forms.PictureBox` / `System.Drawing.Image`) no decodifican `.webp` de forma nativa. Si el ERP usa WinForms/WPF clásico, renderizar la vista con **WebView2 (Edge)**, **SkiaSharp**, **ImageMagick (`Magick.NET`)** o **Imazen.WebP** para soportar `.webp`, `.jpg` y `.png` sin errores.
@@ -316,10 +316,10 @@ export async function fetchBilletesPorMoneda(
 
 ---
 
-## 8. Checklist de Puesta en Producción (Dynatech)
+## 8. Checklist de Puesta en Producción
 
 - [ ] Recibir API Key(s) emitida(s) desde el panel corporativo.
-- [ ] Confirmar con RedPagos apertura HTTPS (`443`) hacia el host de API y el host de imágenes `.webp`.
+- [ ] Confirmar apertura HTTPS (`443`) hacia el host de API y el host de imágenes `.webp` si la red usa firewall estricto.
 - [ ] Probar `GET /api/public/currencies/USD`, `BRL`, `ARS`, `EUR` y `UYU` desde entorno de QA.
 - [ ] Verificar decodificación de imágenes `.webp` en las PCs objetivo (Windows).
 - [ ] Implementar caché local + timeout de 5s para que el módulo nunca afecte la operatividad de caja.

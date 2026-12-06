@@ -325,10 +325,16 @@ export default function BilletesManagerClient({ paises }: BilletesManagerClientP
                         {showAddForm ? 'Cerrar formulario' : '+ Agregar nuevo billete'}
                     </button>
                     <Link
-                        href="/admin/super"
+                        href="/admin/super/demo"
+                        className="px-4 py-2 rounded-lg bg-purple-600/20 hover:bg-purple-600 text-purple-300 hover:text-white border border-purple-500/40 font-medium transition text-center"
+                    >
+                        🖥️ Ver Demo ERP
+                    </Link>
+                    <Link
+                        href="/"
                         className="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 font-medium transition text-center"
                     >
-                        ← Volver a Master
+                        ← Volver al sitio
                     </Link>
                 </div>
             </div>

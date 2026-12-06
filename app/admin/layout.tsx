@@ -5,8 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import Link from "next/link";
 
-
-
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
     const { data: session, status } = useSession();
     const router = useRouter();
@@ -15,7 +13,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         if (status === "unauthenticated") {
             router.push("/");
         } else if (status === "authenticated" && (session?.error || session?.user?.role === "USER")) {
-            // Un usuario cajero normal no tiene acceso a las herramientas de admin
+            // Un usuario normal no tiene acceso a las herramientas de admin
             router.push("/");
         }
     }, [status, session, router]);
@@ -29,35 +27,23 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     }
 
     return (
-
         <div className="min-h-screen bg-slate-900 text-slate-100 flex">
             {/* Sidebar de Admin */}
             <aside className="w-64 bg-slate-800 p-6 border-r border-slate-700 hidden md:block">
-                <h2 className="text-2xl font-bold text-primary mb-8">Panel SaaS</h2>
+                <h2 className="text-2xl font-bold text-primary mb-8">Panel Admin</h2>
                 <nav className="space-y-4">
                     {session.user.role === "SUPER_MASTER" && (
-                        <Link href="/admin/super" className="block px-4 py-2 rounded-lg bg-primary/20 text-primary font-medium hover:bg-primary/30 transition">
-                            Gestión de Empresas (Master)
-                        </Link>
+                        <>
+                            <Link href="/admin/super/billetes" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
+                                💵 Gestión de Billetes
+                            </Link>
+                            <Link href="/admin/super/demo" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
+                                🖥️ Demo ERP (API)
+                            </Link>
+                        </>
                     )}
 
-                    {session.user.role === "SUPER_MASTER" && (
-                        <Link href="/admin/super/billetes" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
-                            💵 Gestión de Billetes
-                        </Link>
-                    )}
-
-                    {session.user.role === "SUPER_MASTER" && (
-                        <Link href="/admin/super/demo" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
-                            🖥️ Demo ERP (Dynatech)
-                        </Link>
-                    )}
-
-                    <Link href="/admin/empresa" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition">
-                        Mis Cajeros / Usuarios
-                    </Link>
-
-                    {session.user.role === 'ADMIN_EMPRESA' && (
+                    {session.user.role === "ADMIN_EMPRESA" && (
                         <Link href="/admin/empresa/api-keys" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition">
                             🔑 API Keys
                         </Link>
@@ -74,9 +60,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <nav className="flex md:hidden flex-wrap gap-2 mb-6 pb-4 border-b border-slate-700 text-sm">
                     {session.user.role === "SUPER_MASTER" && (
                         <>
-                            <Link href="/admin/super" className="px-3 py-1.5 rounded-lg bg-primary/20 text-primary font-medium">
-                                Master
-                            </Link>
                             <Link href="/admin/super/billetes" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
                                 💵 Billetes
                             </Link>
@@ -85,10 +68,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                             </Link>
                         </>
                     )}
-                    <Link href="/admin/empresa" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">
-                        Usuarios
-                    </Link>
-                    {session.user.role === 'ADMIN_EMPRESA' && (
+                    {session.user.role === "ADMIN_EMPRESA" && (
                         <Link href="/admin/empresa/api-keys" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">
                             🔑 API Keys
                         </Link>
@@ -107,10 +87,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                     </div>
                 </header>
 
-
                 {children}
             </div>
         </div>
-
     );
 }

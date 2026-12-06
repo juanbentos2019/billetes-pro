@@ -157,7 +157,7 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                             Simulador Privado
                         </span>
                         <h2 className="text-xl md:text-2xl font-bold text-white">
-                            Demo Integración ERP (Dynatech / Caja)
+                            Demo Integración ERP (API de Billetes)
                         </h2>
                     </div>
                     <p className="text-sm text-slate-400 mt-1">
@@ -172,10 +172,10 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                         💵 Ir a Gestión de Billetes
                     </Link>
                     <Link
-                        href="/admin/super"
+                        href="/"
                         className="px-3.5 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm font-medium transition"
                     >
-                        ← Volver a Master
+                        ← Volver al sitio
                     </Link>
                 </div>
             </div>
@@ -484,7 +484,7 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                 </div>
             </div>
 
-            {/* Panel técnico colapsable para mostrar al equipo de ingeniería de Dynatech */}
+            {/* Panel técnico colapsable para mostrar al equipo de ingeniería del cliente */}
             {showTechPanel && (
                 <div className="bg-slate-900 border border-slate-700 rounded-xl p-5 space-y-4">
                     <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
@@ -493,7 +493,7 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                                 Inspector Técnico de Integración (API v1)
                             </h3>
                             <p className="text-xs text-slate-400">
-                                Endpoint real que consumirá Dynatech desde su ERP. Podés pegar una API Key real para probar el conteo en vivo.
+                                Endpoint real que consumirá el sistema ERP del cliente. Podés pegar una API Key real para probar el conteo en vivo.
                             </p>
                         </div>
                         <button
