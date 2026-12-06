@@ -12,6 +12,32 @@ interface ApiKeyItem {
     createdAt: string;
 }
 
+interface UsageLogItem {
+    id: string;
+    date: string;
+    endpoint: string;
+    count: number;
+    apiKey: {
+        id: string;
+        label: string;
+        keyPrefix: string;
+    };
+}
+
+function formatUsageEndpoint(endpoint: string): string {
+    const parts = endpoint.split(':');
+    if (parts[0] === 'currencies') {
+        if (parts[1] === 'list') return 'Listado de monedas';
+        if (parts[2] === 'summary') return `${parts[1]} · Lista de denominaciones`;
+        if (parts[2]) return `${parts[1]} · ${parts[2]}`;
+        return `${parts[1]} · Todas las denominaciones`;
+    }
+    if (parts[0] === 'billetes') {
+        return parts[1] === 'list' ? 'Listado de países' : `País: ${parts[1]}`;
+    }
+    return endpoint;
+}
+
 interface ApiClientItem {
     id: string;
     nombre: string;
@@ -40,6 +66,37 @@ export default function ApiClientsManager() {
         label: string;
         token: string;
     } | null>(null);
+
+    const [usageByClient, setUsageByClient] = useState<Record<string, UsageLogItem[]>>({});
+    const [openUsageFor, setOpenUsageFor] = useState<Record<string, boolean>>({});
+    const [loadingUsageFor, setLoadingUsageFor] = useState<string | null>(null);
+
+    const toggleUsageDetail = async (clientId: string) => {
+        const isOpen = Boolean(openUsageFor[clientId]);
+        if (isOpen) {
+            setOpenUsageFor((prev) => ({ ...prev, [clientId]: false }));
+            return;
+        }
+
+        setOpenUsageFor((prev) => ({ ...prev, [clientId]: true }));
+        setLoadingUsageFor(clientId);
+        try {
+            const res = await fetch(
+                `/api/admin/api-usage?empresaId=${encodeURIComponent(clientId)}&days=30`,
+                { cache: 'no-store' }
+            );
+            if (!res.ok) throw new Error();
+            const data = await res.json();
+            setUsageByClient((prev) => ({
+                ...prev,
+                [clientId]: Array.isArray(data.logs) ? data.logs : [],
+            }));
+        } catch {
+            toast('No se pudo cargar el detalle de consumo', 'error');
+        } finally {
+            setLoadingUsageFor(null);
+        }
+    };
 
     const fetchClients = useCallback(async () => {
         try {
@@ -209,7 +266,7 @@ export default function ApiClientsManager() {
                     <span>🔑</span> Clientes y API Keys
                 </h2>
                 <p className="text-sm text-slate-400 mt-1">
-                    Creá clientes para darles acceso a la API (`/api/public/currencies/*`), emití o revocá claves `bdm_live_...` y revisá sus llamadas registradas.
+                    Creá clientes para darles acceso a la API (<code className="text-cyan-400">/api/public/currencies/*</code>), emití o revocá claves <code className="text-cyan-400">bdm_live_...</code> y revisá sus llamadas registradas.
                 </p>
             </div>
 
@@ -285,7 +342,7 @@ export default function ApiClientsManager() {
                 </div>
             ) : clients.length === 0 ? (
                 <div className="bg-slate-800 p-8 rounded-xl border border-slate-700 text-center text-slate-400">
-                    Todavía no tenés clientes API registrados. Creá el primero arriba para emitir su `API Key`.
+                    Todavía no tenés clientes API registrados. Creá el primero arriba para emitir su API Key.
                 </div>
             ) : (
                 <div className="space-y-4">
@@ -326,6 +383,13 @@ export default function ApiClientsManager() {
                                             {client.totalCalls.toLocaleString('es-UY')}
                                         </strong>
                                     </span>
+                                    <button
+                                        type="button"
+                                        onClick={() => toggleUsageDetail(client.id)}
+                                        className="px-3 py-1.5 rounded-lg bg-cyan-600/20 hover:bg-cyan-600 text-cyan-300 hover:text-white border border-cyan-500/40 font-semibold transition"
+                                    >
+                                        {openUsageFor[client.id] ? 'Ocultar detalle' : '📊 Ver detalle'}
+                                    </button>
                                     <button
                                         type="button"
                                         onClick={() => handleToggleClient(client)}
@@ -424,6 +488,59 @@ export default function ApiClientsManager() {
                                             </div>
                                         </div>
                                     ))}
+                                </div>
+                            )}
+
+                            {/* Detalle diario de consumo */}
+                            {openUsageFor[client.id] && (
+                                <div className="bg-slate-900/90 border border-slate-700 rounded-xl p-4 space-y-3">
+                                    <div className="flex items-center justify-between">
+                                        <h4 className="text-xs font-bold uppercase tracking-wider text-cyan-300">
+                                            Detalle de consultas (últimos 30 días)
+                                        </h4>
+                                        <span className="text-[11px] text-slate-500">
+                                            Incluye resumen de moneda y billete consultado
+                                        </span>
+                                    </div>
+
+                                    {loadingUsageFor === client.id ? (
+                                        <p className="text-xs text-slate-400">Cargando detalle...</p>
+                                    ) : (usageByClient[client.id] || []).length === 0 ? (
+                                        <p className="text-xs text-slate-500">
+                                            Sin consultas registradas en los últimos 30 días.
+                                        </p>
+                                    ) : (
+                                        <div className="overflow-x-auto">
+                                            <table className="w-full text-left text-xs">
+                                                <thead>
+                                                    <tr className="border-b border-slate-800 text-slate-400">
+                                                        <th className="py-1.5 pr-3 font-semibold">Fecha</th>
+                                                        <th className="py-1.5 pr-3 font-semibold">Clave</th>
+                                                        <th className="py-1.5 pr-3 font-semibold">Consulta / Billete</th>
+                                                        <th className="py-1.5 text-right font-semibold">Llamadas</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody className="divide-y divide-slate-800/70">
+                                                    {(usageByClient[client.id] || []).map((log) => (
+                                                        <tr key={log.id} className="text-slate-200">
+                                                            <td className="py-1.5 pr-3 font-mono text-slate-400">
+                                                                {log.date}
+                                                            </td>
+                                                            <td className="py-1.5 pr-3">
+                                                                {log.apiKey.label}
+                                                            </td>
+                                                            <td className="py-1.5 pr-3 text-cyan-300">
+                                                                {formatUsageEndpoint(log.endpoint)}
+                                                            </td>
+                                                            <td className="py-1.5 text-right font-bold text-white">
+                                                                {log.count.toLocaleString('es-UY')}
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </section>

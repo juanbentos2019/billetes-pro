@@ -56,7 +56,10 @@ export async function GET(request: Request, { params }: { params: { code: string
             );
         }
 
-        recordApiUsage(apiKey.empresaId, apiKey.id, `currencies:${payload.moneda}`);
+        const endpointTag = rawDenom.trim()
+            ? `currencies:${payload.moneda}:${rawDenom.trim().slice(0, 40)}`
+            : `currencies:${payload.moneda}`;
+        recordApiUsage(apiKey.empresaId, apiKey.id, endpointTag);
 
         return NextResponse.json(payload, { headers: AUTH_CACHE_HEADERS });
     } catch (error) {
