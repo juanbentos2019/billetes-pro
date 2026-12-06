@@ -887,31 +887,36 @@ export const billetesMedioOrienteAsia: Record<string, Billete[]> = {
     {
       denominacion: '5 Lari',
       versiones: [
-        { anioEmision: 'actual', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_5lari_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_5lari_dorso.webp' }
+        { anioEmision: '2013', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_5lari_frente2013.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_5lari_dorso2013.webp' },
+        { anioEmision: '2017', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_5lari_frente2017.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_5lari_dorso2017.webp' }
       ]
     },
     {
       denominacion: '10 Lari',
       versiones: [
-        { anioEmision: 'actual', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_10lari_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_10lari_dorso.webp' }
+        { anioEmision: '2002', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_10lari_frente2002.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_10lari_dorso2002.webp' },
+        { anioEmision: '2019', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_10lari_frente2019.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_10lari_dorso2019.webp' }
       ]
     },
     {
       denominacion: '20 Lari',
       versiones: [
-        { anioEmision: 'actual', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_20lari_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_20lari_dorso.webp' }
+        { anioEmision: '2002', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_20lari_frente2002.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_20lari_dorso2002.webp' },
+        { anioEmision: '2016', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_20lari_frente2016.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_20lari_dorso2016.webp' }
       ]
     },
     {
       denominacion: '50 Lari',
       versiones: [
-        { anioEmision: 'actual', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_50lari_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_50lari_dorso.webp' }
+        { anioEmision: '2004', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_50lari_frente2004.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_50lari_dorso2004.webp' },
+        { anioEmision: '2016', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_50lari_frente2016.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_50lari_dorso2016.webp' }
       ]
     },
     {
       denominacion: '100 Lari',
       versiones: [
-        { anioEmision: 'actual', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_100lari_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_100lari_dorso.webp' }
+        { anioEmision: '2004', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_100lari_frente2004.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_100lari_dorso2004.webp' },
+        { anioEmision: '2016', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_100lari_frente2016.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/georgia/webp/georgia_100lari_dorso2016.webp' }
       ]
     },
     {
@@ -960,8 +965,8 @@ export const billetesMedioOrienteAsia: Record<string, Billete[]> = {
       denominacion: '500 Rublos',
       versiones: [
         { anioEmision: '1997', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior_dorso.webp' },
-        { anioEmision: '2001', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior_2001_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior_2001_dorso.webp' },
-        { anioEmision: '2004', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior_2004_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior_2004_dorso.webp' },
+        { anioEmision: '2001', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior2001_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior2001_dorso.webp' },
+        { anioEmision: '2004', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior2004_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_anterior2004_dorso.webp' },
         { anioEmision: '2010', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_nuevo_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/rusia/webp/rusia_500rublos_nuevo_dorso.webp' }
       ]
     },

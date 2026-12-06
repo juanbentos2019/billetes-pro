@@ -563,7 +563,7 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                     onClick={() => abrirModal(billeteSeleccionado.versiones[versionSeleccionada].imagenFrente, billeteSeleccionado.versiones[versionSeleccionada].imagenDorso)}
                   >
                     <Image
-                      src={errorFrente ? 'https://placehold.co/600x337/ef4444/ffffff?text=Error+cargando+imagen' : billeteSeleccionado.versiones[versionSeleccionada].imagenFrente}
+                      src={errorFrente ? 'https://placehold.co/600x337/ef4444/ffffff/png?text=Error+cargando+imagen' : billeteSeleccionado.versiones[versionSeleccionada].imagenFrente}
                       alt={`${billeteSeleccionado.denominacion} - Anverso`}
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"
@@ -596,7 +596,7 @@ export default function BilleteSelector({ paisSeleccionado, setPaisSeleccionado 
                     onClick={() => abrirModal(billeteSeleccionado.versiones[versionSeleccionada].imagenFrente, billeteSeleccionado.versiones[versionSeleccionada].imagenDorso)}
                   >
                     <Image
-                      src={errorDorso ? 'https://placehold.co/600x337/ef4444/ffffff?text=Error+cargando+imagen' : billeteSeleccionado.versiones[versionSeleccionada].imagenDorso}
+                      src={errorDorso ? 'https://placehold.co/600x337/ef4444/ffffff/png?text=Error+cargando+imagen' : billeteSeleccionado.versiones[versionSeleccionada].imagenDorso}
                       alt={`${billeteSeleccionado.denominacion} - Reverso`}
                       fill
                       sizes="(max-width: 768px) 100vw, 50vw"

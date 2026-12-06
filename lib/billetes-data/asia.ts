@@ -1186,7 +1186,7 @@ export const billetesAsia: Record<string, Billete[]> = {
     {
       denominacion: '1 Ringgit',
       versiones: [
-        { anioEmision: '2000', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/malasia/webp/malasia_1ringgit_frente_2000.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/malasia/webp/malasia_1ringgit_dorso2000.webp' },
+        { anioEmision: '2000', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/malasia/webp/malasia_1ringgit_frente_2000.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/malasia/webp/malasia_1ringgit__dorso2000.webp' },
         { anioEmision: '2012', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/malasia/webp/malasia_1ringgit_frente_2012.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/malasia/webp/malasia_1ringgit_dorso2012.webp' }
       ]
 
@@ -1774,73 +1774,73 @@ export const billetesAsia: Record<string, Billete[]> = {
     {
       denominacion: '100 Dong',
       versiones: [
-        { anioEmision: '1992', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_100dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_100dong_anterior_dorso.jpg' }
+        { anioEmision: '1992', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_100dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_100dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '200 Dong',
       versiones: [
-        { anioEmision: '1987', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_200dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_200dong_anterior_dorso.jpg' }
+        { anioEmision: '1987', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_200dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_200dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '500 Dong',
       versiones: [
-        { anioEmision: '1989', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_500dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_500dong_anterior_dorso.jpg' }
+        { anioEmision: '1989', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_500dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_500dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '1000 Dong',
       versiones: [
-        { anioEmision: '1989', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_1000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_1000dong_anterior_dorso.jpg' }
+        { anioEmision: '1989', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_1000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_1000dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '2000 Dong',
       versiones: [
-        { anioEmision: '1989', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_2000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_2000dong_anterior_dorso.jpg' }
+        { anioEmision: '1989', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_2000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_2000dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '5000 Dong',
       versiones: [
-        { anioEmision: '1993', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_5000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_5000dong_anterior_dorso.jpg' }
+        { anioEmision: '1993', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_5000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_5000dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '10000 Dong',
       versiones: [
-        { anioEmision: '2006', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_10000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_10000dong_anterior_dorso.jpg' }
+        { anioEmision: '2006', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_10000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_10000dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '20000 Dong',
       versiones: [
-        { anioEmision: '2006', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_20000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_20000dong_anterior_dorso.jpg' }
+        { anioEmision: '2006', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_20000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_20000dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '50000 Dong',
       versiones: [
-        { anioEmision: '2003', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_50000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_50000dong_anterior_dorso.jpg' }
+        { anioEmision: '2003', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_50000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_50000dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '100000 Dong',
       versiones: [
-        { anioEmision: '2004', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_100000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_100000dong_anterior_dorso.jpg' }
+        { anioEmision: '2004', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_100000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_100000dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '200000 Dong',
       versiones: [
-        { anioEmision: '2006', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_200000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_200000dong_anterior_dorso.jpg' }
+        { anioEmision: '2006', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_200000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_200000dong_anterior_dorso.webp' }
       ]
     },
     {
       denominacion: '500000 Dong',
       versiones: [
-        { anioEmision: '2003', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_500000dong_anterior_frente.jpg', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/vietnam_500000dong_anterior_dorso.jpg' }
+        { anioEmision: '2003', imagenFrente: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_500000dong_anterior_frente.webp', imagenDorso: 'https://ihbcuymzbjjqs24e.public.blob.vercel-storage.com/billetes/vietnam/webp/vietnam_500000dong_anterior_dorso.webp' }
       ]
     }
   ]
