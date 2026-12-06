@@ -12,8 +12,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     useEffect(() => {
         if (status === "unauthenticated") {
             router.push("/");
-        } else if (status === "authenticated" && (session?.error || session?.user?.role === "USER")) {
-            // Un usuario normal no tiene acceso a las herramientas de admin
+        } else if (status === "authenticated" && (session?.error || session?.user?.role !== "SUPER_MASTER")) {
             router.push("/");
         }
     }, [status, session, router]);
@@ -22,8 +21,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         return <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">Cargando acceso seguro...</div>;
     }
 
-    if (!session || session.error || session.user.role === "USER") {
-        return null; // El hook useEffect lo redirigirá
+    if (!session || session.error || session.user.role !== "SUPER_MASTER") {
+        return null;
     }
 
     return (
@@ -31,24 +30,16 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {/* Sidebar de Admin */}
             <aside className="w-64 bg-slate-800 p-6 border-r border-slate-700 hidden md:block">
                 <h2 className="text-2xl font-bold text-primary mb-8">Panel Admin</h2>
-                <nav className="space-y-4">
-                    {session.user.role === "SUPER_MASTER" && (
-                        <>
-                            <Link href="/admin/super/billetes" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
-                                💵 Gestión de Billetes
-                            </Link>
-                            <Link href="/admin/super/demo" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
-                                🖥️ Demo ERP (API)
-                            </Link>
-                        </>
-                    )}
-
-                    {session.user.role === "ADMIN_EMPRESA" && (
-                        <Link href="/admin/empresa/api-keys" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition">
-                            🔑 API Keys
-                        </Link>
-                    )}
-
+                <nav className="space-y-3">
+                    <Link href="/admin/super/billetes" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
+                        💵 Gestión de Billetes
+                    </Link>
+                    <Link href="/admin/super/demo" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
+                        🖥️ Demo ERP (API)
+                    </Link>
+                    <Link href="/admin/super" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition font-medium">
+                        🔑 Clientes y API Keys
+                    </Link>
                     <Link href="/" className="block px-4 py-2 rounded-lg hover:bg-slate-700 transition mt-auto pt-8 border-t border-slate-700">
                         ← Volver a Billetes
                     </Link>
@@ -58,21 +49,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             {/* Contenido Principal */}
             <div className="flex-1 p-4 md:p-8 overflow-y-auto">
                 <nav className="flex md:hidden flex-wrap gap-2 mb-6 pb-4 border-b border-slate-700 text-sm">
-                    {session.user.role === "SUPER_MASTER" && (
-                        <>
-                            <Link href="/admin/super/billetes" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
-                                💵 Billetes
-                            </Link>
-                            <Link href="/admin/super/demo" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
-                                🖥️ Demo ERP
-                            </Link>
-                        </>
-                    )}
-                    {session.user.role === "ADMIN_EMPRESA" && (
-                        <Link href="/admin/empresa/api-keys" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700">
-                            🔑 API Keys
-                        </Link>
-                    )}
+                    <Link href="/admin/super/billetes" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
+                        💵 Billetes
+                    </Link>
+                    <Link href="/admin/super/demo" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
+                        🖥️ Demo ERP
+                    </Link>
+                    <Link href="/admin/super" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 font-medium">
+                        🔑 API Keys
+                    </Link>
                     <Link href="/" className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 ml-auto">
                         ← Billetes
                     </Link>
@@ -80,7 +65,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                 <header className="flex justify-between items-center mb-8 pb-4 border-b border-slate-700">
                     <div>
                         <h1 className="text-3xl font-bold">Bienvenido, {session.user.name || session.user.email}</h1>
-                        <p className="text-slate-400">Nivel de Acceso: <span className="text-primary font-bold">{session.user.role}</span></p>
+                        <p className="text-slate-400">Acceso: <span className="text-primary font-bold">Administrador</span></p>
                     </div>
                     <div>
                         <Link href="/api/auth/signout" className="text-red-400 hover:text-red-300 font-medium">Cerrar Sesión</Link>

@@ -7,8 +7,6 @@ import './globals.css'
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import Providers from '@/components/Providers';
-import ImpersonationBanner from '@/components/ImpersonationBanner';
-import ExpirationAlert from '@/components/ExpirationAlert';
 
 // Configuración de fuentes
 const poppins = Poppins({
@@ -62,9 +60,7 @@ export default async function RootLayout({
       <body className={poppins.className}>
         <Providers session={session}>
           <Header />
-          {session && <ImpersonationBanner />}
           <main className="pt-16">
-            {session && <ExpirationAlert />}
             {children}
           </main>
           <Footer />

@@ -3,15 +3,6 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import prisma from '@/lib/prisma';
 
-function isAuthorizedAdmin(session: any) {
-    return Boolean(
-        session &&
-        !session.error &&
-        session.user?.empresaId &&
-        (session.user.role === 'ADMIN_EMPRESA' || session.user.role === 'SUPER_MASTER')
-    );
-}
-
 // DELETE /api/admin/api-keys/[id] — elimina una API key
 export async function DELETE(_req: Request, { params }: { params: { id: string } }) {
     try {
@@ -19,12 +10,12 @@ export async function DELETE(_req: Request, { params }: { params: { id: string }
         if (!session || session.error) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
-        if (!isAuthorizedAdmin(session)) {
+        if (session.user?.role !== 'SUPER_MASTER') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
         const key = await prisma.apiKey.findUnique({ where: { id: params.id } });
-        if (!key || key.empresaId !== session.user.empresaId) {
+        if (!key) {
             return NextResponse.json({ error: 'Not found' }, { status: 404 });
         }
 
@@ -43,12 +34,12 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         if (!session || session.error) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
-        if (!isAuthorizedAdmin(session)) {
+        if (session.user?.role !== 'SUPER_MASTER') {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
         const key = await prisma.apiKey.findUnique({ where: { id: params.id } });
-        if (!key || key.empresaId !== session.user.empresaId) {
+        if (!key) {
             return NextResponse.json({ error: 'Not found' }, { status: 404 });
         }
 
@@ -60,7 +51,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
         const updated = await prisma.apiKey.update({
             where: { id: params.id },
             data: { activo: body.activo },
-            select: { id: true, label: true, keyPrefix: true, activo: true, lastUsedAt: true, createdAt: true }
+            select: { id: true, label: true, keyPrefix: true, activo: true, lastUsedAt: true, createdAt: true },
         });
 
         return NextResponse.json(updated);

@@ -15,7 +15,7 @@ export default function Header() {
     }
   }, [session]);
 
-  const isAdmin = session?.user?.role === 'SUPER_MASTER' || session?.user?.role === 'ADMIN_EMPRESA';
+  const isAdmin = session?.user?.role === 'SUPER_MASTER';
 
   return (
     <>
@@ -54,7 +54,7 @@ export default function Header() {
                   {isAdmin && (
                     <li>
                       <Link
-                        href={session.user.role === 'SUPER_MASTER' ? '/admin/super' : '/admin/empresa'}
+                        href="/admin/super/billetes"
                         className="py-2 px-4 bg-primary/20 text-primary hover:bg-primary/30 rounded-md transition-colors font-medium"
                       >
                         Panel Admin
@@ -120,7 +120,7 @@ export default function Header() {
               </div>
               {isAdmin && (
                 <Link
-                  href={session.user.role === 'SUPER_MASTER' ? '/admin/super' : '/admin/empresa'}
+                  href="/admin/super/billetes"
                   className="block w-full text-center py-2 px-4 bg-primary/20 text-primary hover:bg-primary/30 rounded-md transition-colors font-medium"
                   onClick={() => setIsMenuOpen(false)}
                 >

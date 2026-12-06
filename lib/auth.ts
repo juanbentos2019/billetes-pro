@@ -2,7 +2,6 @@ import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import prisma from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
-import { cookies } from 'next/headers';
 
 export const authOptions: NextAuthOptions = {
     providers: [
@@ -103,24 +102,8 @@ export const authOptions: NextAuthOptions = {
     ],
     callbacks: {
         async jwt({ token, user }) {
-            let impersonateId: string | null = null;
-            try {
-                const cookieStore = cookies();
-                impersonateId = cookieStore.get('impersonate_empresa_id')?.value ?? null;
-            } catch {
-                // Prevenir fallos en contextos donde cookies() no esté disponible aún
-            }
-
             // Si es el login inicial, 'user' estará definido
             if (user) {
-                impersonateId = null;
-                try {
-                    const cookieStoreOnLogin = cookies();
-                    if (cookieStoreOnLogin.get('impersonate_empresa_id')) {
-                        cookieStoreOnLogin.delete('impersonate_empresa_id');
-                    }
-                } catch { /* Ignorar si no está disponible */ }
-
                 token.role = user.role;
                 token.empresaId = user.empresaId;
                 token.empresaNombre = user.empresaNombre;
@@ -129,6 +112,7 @@ export const authOptions: NextAuthOptions = {
                 token.id = user.id;
                 token.loginToken = user.loginToken;
                 token.originalRole = user.role;
+                token.isImpersonating = false;
                 delete token.error;
             } else if (token.id) {
                 // En peticiones subsecuentes, validamos contra la BD
@@ -149,32 +133,6 @@ export const authOptions: NextAuthOptions = {
 
                 if (!dbUser || !dbUser.activo || dbUser.loginToken !== token.loginToken || empresaInvalida) {
                     token.error = "SessionExpired";
-                }
-            }
-
-            // APLICAR MODO IMPERSONACIÓN
-            if (!token.error && (token.originalRole === 'SUPER_MASTER' || token.role === 'SUPER_MASTER')) {
-                if (impersonateId) {
-                    const empresaTarget = await prisma.empresa.findUnique({ where: { id: impersonateId }, select: { nombre: true } });
-                    if (empresaTarget) {
-                        token.role = 'ADMIN_EMPRESA';
-                        token.empresaId = impersonateId;
-                        token.empresaNombre = empresaTarget.nombre;
-                        token.isImpersonating = true;
-                    } else {
-                        token.role = 'SUPER_MASTER';
-                        token.empresaId = null;
-                        token.empresaNombre = null;
-                        token.isImpersonating = false;
-                        try {
-                            cookies().delete('impersonate_empresa_id');
-                        } catch { /* context may not allow cookie deletion here */ }
-                    }
-                } else {
-                    token.role = 'SUPER_MASTER';
-                    token.empresaId = null;
-                    token.empresaNombre = null;
-                    token.isImpersonating = false;
                 }
             }
 
