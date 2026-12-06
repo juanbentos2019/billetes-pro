@@ -134,6 +134,30 @@ export interface CurrencyBilletesPayload {
     billetes: Billete[];
 }
 
+export interface CurrencyDenominationItem {
+    denominacion: string;
+    totalVersiones: number;
+    endpoint: string;
+}
+
+export interface CurrencySummaryPayload {
+    fuente: string;
+    moneda: string;
+    nombreMoneda: string;
+    paisReferencia: string;
+    paisNombre: string;
+    totalDenominaciones: number;
+    denominaciones: CurrencyDenominationItem[];
+}
+
+function matchesDenominacion(billeteDenom: string, filter: string): boolean {
+    const normDenom = normalizeFilterText(billeteDenom);
+    if (normDenom === filter) return true;
+    const escaped = filter.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const boundaryRegex = new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`);
+    return boundaryRegex.test(normDenom);
+}
+
 export async function buildCurrencyBilletesPayload(
     rawCode: string,
     rawDenomFilter = ''
@@ -144,11 +168,16 @@ export async function buildCurrencyBilletesPayload(
     const billetesVigentes = await getBilletesForPais(resolved.paisKey, false);
     const denomFilter = normalizeFilterText(rawDenomFilter);
 
-    const billetes = denomFilter
-        ? billetesVigentes.filter((b) =>
-              normalizeFilterText(b.denominacion).includes(denomFilter)
-          )
-        : billetesVigentes;
+    let billetes = billetesVigentes;
+    if (denomFilter) {
+        const exactMatches = billetesVigentes.filter(
+            (b) => normalizeFilterText(b.denominacion) === denomFilter
+        );
+        billetes =
+            exactMatches.length > 0
+                ? exactMatches
+                : billetesVigentes.filter((b) => matchesDenominacion(b.denominacion, denomFilter));
+    }
 
     return {
         fuente: 'Billetes del Mundo API v1',
@@ -158,5 +187,28 @@ export async function buildCurrencyBilletesPayload(
         paisNombre: resolved.paisNombre,
         totalDenominaciones: billetes.length,
         billetes,
+    };
+}
+
+export async function buildCurrencySummaryPayload(
+    rawCode: string
+): Promise<CurrencySummaryPayload | null> {
+    const resolved = resolvePaisByCurrency(rawCode);
+    if (!resolved) return null;
+
+    const billetesVigentes = await getBilletesForPais(resolved.paisKey, false);
+
+    return {
+        fuente: 'Billetes del Mundo API v1',
+        moneda: resolved.code,
+        nombreMoneda: resolved.currencyName,
+        paisReferencia: resolved.paisKey,
+        paisNombre: resolved.paisNombre,
+        totalDenominaciones: billetesVigentes.length,
+        denominaciones: billetesVigentes.map((b) => ({
+            denominacion: b.denominacion,
+            totalVersiones: b.versiones.length,
+            endpoint: `/api/public/currencies/${resolved.code}?denominacion=${encodeURIComponent(b.denominacion)}`,
+        })),
     };
 }

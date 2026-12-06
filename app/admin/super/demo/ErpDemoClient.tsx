@@ -3,7 +3,11 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import Link from 'next/link';
 import { useUI } from '@/components/UIProvider';
-import type { CurrencySummary, CurrencyBilletesPayload } from '@/lib/currencies-service';
+import type {
+    CurrencySummary,
+    CurrencySummaryPayload,
+    CurrencyBilletesPayload,
+} from '@/lib/currencies-service';
 
 interface ErpDemoClientProps {
     currencies: CurrencySummary[];
@@ -29,17 +33,26 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
     const [operacion, setOperacion] = useState<'COMPRA' | 'VENTA'>('COMPRA');
     const [selectedCode, setSelectedCode] = useState('USD');
     const [monto, setMonto] = useState('1000');
-    const [autoLoad, setAutoLoad] = useState(true);
-    const [mostrarBilletes, setMostrarBilletes] = useState(true);
+    const [autoLoadDenominations, setAutoLoadDenominations] = useState(true);
+    const [mostrarPanel, setMostrarPanel] = useState(true);
 
-    const [payload, setPayload] = useState<CurrencyBilletesPayload | null>(null);
+    const [summary, setSummary] = useState<CurrencySummaryPayload | null>(null);
     const [selectedDenom, setSelectedDenom] = useState<string>('');
-    const [loading, setLoading] = useState(false);
+    const [denomPayload, setDenomPayload] = useState<CurrencyBilletesPayload | null>(null);
+    const [selectedVersionIdx, setSelectedVersionIdx] = useState(0);
+
+    const [loadingSummary, setLoadingSummary] = useState(false);
+    const [loadingDenom, setLoadingDenom] = useState(false);
     const [latencyMs, setLatencyMs] = useState<number | null>(null);
     const [httpStatus, setHttpStatus] = useState<number | null>(null);
+    const [lastRequestPath, setLastRequestPath] = useState<string>(
+        '/api/public/currencies/USD?summary=true'
+    );
 
     const [showTechPanel, setShowTechPanel] = useState(false);
     const [customApiKey, setCustomApiKey] = useState('');
+    const customApiKeyRef = React.useRef('');
+    customApiKeyRef.current = customApiKey;
     const [zoomImage, setZoomImage] = useState<{ src: string; title: string } | null>(null);
 
     const featuredCurrencies = useMemo(() => {
@@ -49,25 +62,30 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
         );
     }, [currencies]);
 
-    const fetchCurrencyData = useCallback(
+    const fetchCurrencySummary = useCallback(
         async (code: string) => {
             if (!code) return;
-            setLoading(true);
+            setLoadingSummary(true);
+            setSelectedDenom('');
+            setDenomPayload(null);
+            setSelectedVersionIdx(0);
+
             const t0 = performance.now();
-            const trimmedKey = customApiKey.trim();
+            const trimmedKey = customApiKeyRef.current.trim();
+            const publicPath = `/api/public/currencies/${encodeURIComponent(code)}?summary=true`;
+            setLastRequestPath(publicPath);
 
             try {
                 const url = trimmedKey
-                    ? `/api/public/currencies/${encodeURIComponent(code)}`
-                    : `/api/admin/demo-currency/${encodeURIComponent(code)}`;
+                    ? publicPath
+                    : `/api/admin/demo-currency/${encodeURIComponent(code)}?summary=true`;
 
                 const res = await fetch(url, {
                     cache: 'no-store',
                     headers: trimmedKey ? { Authorization: `Bearer ${trimmedKey}` } : undefined,
                 });
 
-                const elapsed = Math.round(performance.now() - t0);
-                setLatencyMs(elapsed);
+                setLatencyMs(Math.round(performance.now() - t0));
                 setHttpStatus(res.status);
 
                 const data = await res.json();
@@ -75,51 +93,89 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                     throw new Error(data.error || `Error HTTP ${res.status}`);
                 }
 
-                setPayload(data);
-                if (Array.isArray(data.billetes) && data.billetes.length > 0) {
-                    setSelectedDenom(data.billetes[0].denominacion);
-                } else {
-                    setSelectedDenom('');
-                }
+                setSummary(data);
             } catch (err) {
-                setPayload(null);
+                setSummary(null);
                 toast(
-                    err instanceof Error ? err.message : 'No se pudo consultar la moneda',
+                    err instanceof Error ? err.message : 'No se pudieron consultar las denominaciones',
                     'error'
                 );
             } finally {
-                setLoading(false);
+                setLoadingSummary(false);
             }
         },
-        [customApiKey, toast]
+        [toast]
+    );
+
+    const fetchSpecificDenomination = useCallback(
+        async (code: string, denominacion: string) => {
+            if (!code || !denominacion) return;
+            setSelectedDenom(denominacion);
+            setSelectedVersionIdx(0);
+            setLoadingDenom(true);
+
+            const t0 = performance.now();
+            const trimmedKey = customApiKeyRef.current.trim();
+            const publicPath = `/api/public/currencies/${encodeURIComponent(code)}?denominacion=${encodeURIComponent(denominacion)}`;
+            setLastRequestPath(publicPath);
+
+            try {
+                const url = trimmedKey
+                    ? publicPath
+                    : `/api/admin/demo-currency/${encodeURIComponent(code)}?denominacion=${encodeURIComponent(denominacion)}`;
+
+                const res = await fetch(url, {
+                    cache: 'no-store',
+                    headers: trimmedKey ? { Authorization: `Bearer ${trimmedKey}` } : undefined,
+                });
+
+                setLatencyMs(Math.round(performance.now() - t0));
+                setHttpStatus(res.status);
+
+                const data = await res.json();
+                if (!res.ok) {
+                    throw new Error(data.error || `Error HTTP ${res.status}`);
+                }
+
+                setDenomPayload(data);
+            } catch (err) {
+                setDenomPayload(null);
+                toast(
+                    err instanceof Error ? err.message : 'No se pudo cargar el billete seleccionado',
+                    'error'
+                );
+            } finally {
+                setLoadingDenom(false);
+            }
+        },
+        [toast]
     );
 
     useEffect(() => {
-        if (autoLoad) {
-            setMostrarBilletes(true);
-            fetchCurrencyData(selectedCode);
+        if (autoLoadDenominations) {
+            setMostrarPanel(true);
+            fetchCurrencySummary(selectedCode);
         }
-    }, [selectedCode, autoLoad, fetchCurrencyData]);
+    }, [selectedCode, autoLoadDenominations, fetchCurrencySummary]);
 
     const handleSelectCurrency = (code: string) => {
         setSelectedCode(code);
-        if (!autoLoad) {
-            setMostrarBilletes(false);
+        if (!autoLoadDenominations) {
+            setMostrarPanel(false);
+            setSummary(null);
+            setSelectedDenom('');
+            setDenomPayload(null);
         }
     };
 
     const handleManualTrigger = () => {
-        setMostrarBilletes(true);
-        fetchCurrencyData(selectedCode);
+        setMostrarPanel(true);
+        fetchCurrencySummary(selectedCode);
     };
 
-    const currentDenomObj = useMemo(() => {
-        if (!payload?.billetes?.length) return null;
-        return (
-            payload.billetes.find((b) => b.denominacion === selectedDenom) ||
-            payload.billetes[0]
-        );
-    }, [payload, selectedDenom]);
+    const activeBillete = denomPayload?.billetes?.[0] ?? null;
+    const activeVersion =
+        activeBillete?.versiones?.[selectedVersionIdx] ?? activeBillete?.versiones?.[0] ?? null;
 
     const demoRate = DEMO_RATES_UYU[selectedCode] || { compra: '—', venta: '—' };
     const numericMonto = Number(monto) || 0;
@@ -133,12 +189,15 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
               })
             : '—';
 
-    const publicEndpointUrl = `/api/public/currencies/${encodeURIComponent(selectedCode)}`;
+    const techJsonPreview = denomPayload ?? summary;
 
     const handleCopyCurl = async () => {
-        const origin = typeof window !== 'undefined' ? window.location.origin : 'https://billetes-pro1.vercel.app';
+        const origin =
+            typeof window !== 'undefined'
+                ? window.location.origin
+                : 'https://billetes-pro1.vercel.app';
         const tokenPlaceholder = customApiKey.trim() || 'bdm_live_TU_API_KEY';
-        const cmd = `curl -X GET "${origin}${publicEndpointUrl}" -H "Authorization: Bearer ${tokenPlaceholder}"`;
+        const cmd = `curl -X GET "${origin}${lastRequestPath}" -H "Authorization: Bearer ${tokenPlaceholder}"`;
         try {
             await navigator.clipboard.writeText(cmd);
             toast('Comando cURL copiado al portapapeles', 'success');
@@ -161,7 +220,7 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                         </h2>
                     </div>
                     <p className="text-sm text-slate-400 mt-1">
-                        Simula la pantalla de operación de cambio dentro del ERP: al seleccionar una moneda, se despliegan en vivo los billetes vigentes desde la API.
+                        El cajero elige la moneda, selecciona exactamente la denominación que tiene en mano y visualiza solo ese billete (sin descargar todos).
                     </p>
                 </div>
                 <div className="flex flex-wrap gap-2 w-full md:w-auto">
@@ -200,7 +259,7 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                     </div>
                 </div>
 
-                {/* Cuerpo principal del ERP: izquierda operación, derecha visor integrado */}
+                {/* Cuerpo principal del ERP */}
                 <div className="grid grid-cols-1 xl:grid-cols-12">
                     {/* Columna izquierda: Datos de la operación */}
                     <div className="xl:col-span-4 p-5 border-b xl:border-b-0 xl:border-r border-slate-800 bg-slate-900/70 space-y-5">
@@ -302,59 +361,59 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                             <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
                                 <input
                                     type="checkbox"
-                                    checked={autoLoad}
-                                    onChange={(e) => setAutoLoad(e.target.checked)}
+                                    checked={autoLoadDenominations}
+                                    onChange={(e) => setAutoLoadDenominations(e.target.checked)}
                                     className="rounded border-slate-600 bg-slate-800 text-primary"
                                 />
-                                Desplegar billetes vigentes automáticamente al elegir moneda
+                                Cargar denominaciones disponibles al elegir moneda
                             </label>
 
                             <button
                                 type="button"
                                 onClick={handleManualTrigger}
-                                disabled={loading}
+                                disabled={loadingSummary}
                                 className="w-full py-2.5 px-4 rounded-lg bg-cyan-600 hover:bg-cyan-500 disabled:opacity-50 text-white font-bold text-sm transition flex items-center justify-center gap-2"
                             >
                                 <span>💵</span>
-                                {loading ? 'Consultando API...' : 'Ver billetes vigentes'}
+                                {loadingSummary ? 'Consultando denominaciones...' : 'Ver billetes vigentes'}
                             </button>
                         </div>
                     </div>
 
-                    {/* Columna derecha: Módulo visual integrado dentro del ERP */}
+                    {/* Columna derecha: Selector puntual del billete necesario */}
                     <div className="xl:col-span-8 p-5 bg-slate-950 space-y-4">
-                        {!mostrarBilletes ? (
+                        {!mostrarPanel ? (
                             <div className="h-full min-h-[340px] flex flex-col items-center justify-center text-center border border-dashed border-slate-800 rounded-xl p-8 text-slate-400">
                                 <p className="text-base font-semibold text-slate-300">
                                     Moneda seleccionada: {selectedCode}
                                 </p>
                                 <p className="text-sm mt-1">
-                                    Presioná <strong>&quot;Ver billetes vigentes&quot;</strong> para consultar en vivo los billetes de esta moneda.
+                                    Presioná <strong>&quot;Ver billetes vigentes&quot;</strong> para listar las denominaciones y elegir la que necesitás verificar.
                                 </p>
                             </div>
-                        ) : loading && !payload ? (
+                        ) : loadingSummary && !summary ? (
                             <div className="h-full min-h-[340px] flex items-center justify-center text-slate-400">
-                                Consultando API para {selectedCode}...
+                                Cargando denominaciones disponibles de {selectedCode}...
                             </div>
-                        ) : !payload ? (
+                        ) : !summary ? (
                             <div className="h-full min-h-[340px] flex items-center justify-center text-amber-300">
-                                No se pudieron obtener billetes para {selectedCode}.
+                                No se pudieron obtener denominaciones para {selectedCode}.
                             </div>
                         ) : (
                             <>
-                                {/* Cabecera del visor dentro de la pantalla del ERP */}
+                                {/* Cabecera */}
                                 <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
                                     <div>
                                         <h3 className="text-lg font-bold text-white flex items-center gap-2">
                                             <span className="px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-mono text-sm">
-                                                {payload.moneda}
+                                                {summary.moneda}
                                             </span>
-                                            <span>{payload.nombreMoneda}</span>
+                                            <span>{summary.nombreMoneda}</span>
                                         </h3>
                                         <p className="text-xs text-slate-400 mt-0.5">
-                                            Catálogo referencia: {payload.paisNombre} ·{' '}
+                                            Catálogo referencia: {summary.paisNombre} ·{' '}
                                             <strong className="text-emerald-400">
-                                                {payload.totalDenominaciones} denominaciones vigentes
+                                                {summary.totalDenominaciones} denominaciones vigentes
                                             </strong>
                                         </p>
                                     </div>
@@ -368,114 +427,164 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                                     </button>
                                 </div>
 
-                                {/* Selector de denominaciones */}
-                                <div className="flex flex-wrap gap-2">
-                                    {payload.billetes.map((b) => {
-                                        const active = currentDenomObj?.denominacion === b.denominacion;
-                                        return (
-                                            <button
-                                                key={b.denominacion}
-                                                type="button"
-                                                onClick={() => setSelectedDenom(b.denominacion)}
-                                                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition border ${
-                                                    active
-                                                        ? 'bg-cyan-600 text-white border-cyan-400'
-                                                        : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-slate-500'
-                                                }`}
-                                            >
-                                                {b.denominacion}
-                                                <span className="ml-1.5 opacity-75 font-normal">
-                                                    ({b.versiones.length})
-                                                </span>
-                                            </button>
-                                        );
-                                    })}
+                                {/* Paso 1 del cajero: elegir exactamente qué denominación quiere ver */}
+                                <div className="space-y-2">
+                                    <p className="text-xs font-semibold text-slate-300">
+                                        Elegí el billete específico que necesitás verificar (0 imágenes descargadas hasta que hagas clic):
+                                    </p>
+                                    <div className="flex flex-wrap gap-2">
+                                        {summary.denominaciones.map((d) => {
+                                            const active = selectedDenom === d.denominacion;
+                                            return (
+                                                <button
+                                                    key={d.denominacion}
+                                                    type="button"
+                                                    onClick={() =>
+                                                        fetchSpecificDenomination(
+                                                            summary.moneda,
+                                                            d.denominacion
+                                                        )
+                                                    }
+                                                    className={`px-3.5 py-2 rounded-lg text-xs font-bold transition border ${
+                                                        active
+                                                            ? 'bg-cyan-600 text-white border-cyan-400 shadow-md shadow-cyan-950/60'
+                                                            : 'bg-slate-900 text-slate-200 border-slate-700 hover:border-cyan-500/60 hover:bg-slate-800'
+                                                    }`}
+                                                >
+                                                    {d.denominacion}
+                                                    {d.totalVersiones > 1 && (
+                                                        <span className="ml-1.5 opacity-75 font-normal">
+                                                            ({d.totalVersiones} series)
+                                                        </span>
+                                                    )}
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
                                 </div>
 
-                                {/* Emisiones vigentes de la denominación elegida */}
-                                {currentDenomObj && (
-                                    <div className="space-y-4">
-                                        {currentDenomObj.versiones.map((ver, idx) => (
-                                            <div
-                                                key={`${currentDenomObj.denominacion}-${ver.anioEmision}-${idx}`}
-                                                className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3"
+                                {/* Paso 2: solo el billete elegido */}
+                                {!selectedDenom ? (
+                                    <div className="min-h-[240px] flex flex-col items-center justify-center text-center border border-dashed border-slate-800 rounded-xl p-6 text-slate-400">
+                                        <p className="text-sm font-medium text-slate-300">
+                                            Ningún billete seleccionado todavía
+                                        </p>
+                                        <p className="text-xs mt-1 max-w-md">
+                                            Hacé clic arriba en la denominación exacta (por ejemplo,{' '}
+                                            <strong>{summary.denominaciones[0]?.denominacion}</strong>) para consultar y visualizar únicamente ese billete.
+                                        </p>
+                                    </div>
+                                ) : loadingDenom ? (
+                                    <div className="min-h-[240px] flex items-center justify-center text-slate-400 text-sm">
+                                        Cargando billete {selectedDenom}...
+                                    </div>
+                                ) : activeBillete && activeVersion ? (
+                                    <div className="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <span className="text-sm font-bold text-white">
+                                                {activeBillete.denominacion} — Serie / Emisión{' '}
+                                                <span className="text-cyan-400">
+                                                    {activeVersion.anioEmision}
+                                                </span>
+                                            </span>
+                                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+                                                Vigente para recepción en caja
+                                            </span>
+                                        </div>
+
+                                        {/* Si hay más de 1 serie vigente para esa denominación, selector por serie */}
+                                        {activeBillete.versiones.length > 1 && (
+                                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                                                <span className="text-xs text-slate-400">
+                                                    Series vigentes:
+                                                </span>
+                                                {activeBillete.versiones.map((v, idx) => (
+                                                    <button
+                                                        key={`${v.anioEmision}-${idx}`}
+                                                        type="button"
+                                                        onClick={() => setSelectedVersionIdx(idx)}
+                                                        className={`px-2.5 py-1 rounded-md text-xs font-semibold transition border ${
+                                                            selectedVersionIdx === idx
+                                                                ? 'bg-emerald-600 text-white border-emerald-400'
+                                                                : 'bg-slate-950 text-slate-300 border-slate-700 hover:border-slate-500'
+                                                        }`}
+                                                    >
+                                                        {v.anioEmision}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setZoomImage({
+                                                        src: activeVersion.imagenFrente,
+                                                        title: `${activeBillete.denominacion} (${activeVersion.anioEmision}) — Anverso`,
+                                                    })
+                                                }
+                                                className="bg-slate-950 rounded-lg p-3 border border-slate-800 hover:border-cyan-500/60 transition text-left group"
                                             >
-                                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                                    <span className="text-sm font-bold text-white">
-                                                        {currentDenomObj.denominacion} — Serie / Emisión{' '}
-                                                        <span className="text-cyan-400">{ver.anioEmision}</span>
+                                                <div className="flex justify-between items-center mb-1.5">
+                                                    <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                                                        Anverso (Frente)
                                                     </span>
-                                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                                                        Vigente para recepción en caja
+                                                    <span className="text-[11px] text-cyan-400 opacity-0 group-hover:opacity-100 transition">
+                                                        Ampliar
                                                     </span>
                                                 </div>
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={activeVersion.imagenFrente}
+                                                    alt={`${activeBillete.denominacion} ${activeVersion.anioEmision} anverso`}
+                                                    className="w-full h-44 object-contain"
+                                                />
+                                            </button>
 
-                                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setZoomImage({
-                                                                src: ver.imagenFrente,
-                                                                title: `${currentDenomObj.denominacion} (${ver.anioEmision}) — Anverso`,
-                                                            })
-                                                        }
-                                                        className="bg-slate-950 rounded-lg p-3 border border-slate-800 hover:border-cyan-500/60 transition text-left group"
-                                                    >
-                                                        <div className="flex justify-between items-center mb-1.5">
-                                                            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                                                                Anverso (Frente)
-                                                            </span>
-                                                            <span className="text-[11px] text-cyan-400 opacity-0 group-hover:opacity-100 transition">
-                                                                Ampliar
-                                                            </span>
-                                                        </div>
-                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                        <img
-                                                            src={ver.imagenFrente}
-                                                            alt={`${currentDenomObj.denominacion} ${ver.anioEmision} anverso`}
-                                                            className="w-full h-40 object-contain"
-                                                        />
-                                                    </button>
-
-                                                    <button
-                                                        type="button"
-                                                        onClick={() =>
-                                                            setZoomImage({
-                                                                src: ver.imagenDorso,
-                                                                title: `${currentDenomObj.denominacion} (${ver.anioEmision}) — Reverso`,
-                                                            })
-                                                        }
-                                                        className="bg-slate-950 rounded-lg p-3 border border-slate-800 hover:border-cyan-500/60 transition text-left group"
-                                                    >
-                                                        <div className="flex justify-between items-center mb-1.5">
-                                                            <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
-                                                                Reverso (Dorso)
-                                                            </span>
-                                                            <span className="text-[11px] text-cyan-400 opacity-0 group-hover:opacity-100 transition">
-                                                                Ampliar
-                                                            </span>
-                                                        </div>
-                                                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                                                        <img
-                                                            src={ver.imagenDorso}
-                                                            alt={`${currentDenomObj.denominacion} ${ver.anioEmision} reverso`}
-                                                            className="w-full h-40 object-contain"
-                                                        />
-                                                    </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    setZoomImage({
+                                                        src: activeVersion.imagenDorso,
+                                                        title: `${activeBillete.denominacion} (${activeVersion.anioEmision}) — Reverso`,
+                                                    })
+                                                }
+                                                className="bg-slate-950 rounded-lg p-3 border border-slate-800 hover:border-cyan-500/60 transition text-left group"
+                                            >
+                                                <div className="flex justify-between items-center mb-1.5">
+                                                    <span className="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                                                        Reverso (Dorso)
+                                                    </span>
+                                                    <span className="text-[11px] text-cyan-400 opacity-0 group-hover:opacity-100 transition">
+                                                        Ampliar
+                                                    </span>
                                                 </div>
+                                                {/* eslint-disable-next-line @next/next/no-img-element */}
+                                                <img
+                                                    src={activeVersion.imagenDorso}
+                                                    alt={`${activeBillete.denominacion} ${activeVersion.anioEmision} reverso`}
+                                                    className="w-full h-44 object-contain"
+                                                />
+                                            </button>
+                                        </div>
 
-                                                {ver.infoSec && (
-                                                    <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 space-y-1">
-                                                        <p className="font-bold text-amber-300">
-                                                            🛡️ {ver.infoSec.titulo}
-                                                        </p>
-                                                        {ver.infoSec.contenido && (
-                                                            <p className="text-slate-200">{ver.infoSec.contenido}</p>
-                                                        )}
-                                                    </div>
+                                        {activeVersion.infoSec && (
+                                            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-200 space-y-1">
+                                                <p className="font-bold text-amber-300">
+                                                    🛡️ {activeVersion.infoSec.titulo}
+                                                </p>
+                                                {activeVersion.infoSec.contenido && (
+                                                    <p className="text-slate-200">
+                                                        {activeVersion.infoSec.contenido}
+                                                    </p>
                                                 )}
                                             </div>
-                                        ))}
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="min-h-[200px] flex items-center justify-center text-amber-300 text-sm">
+                                        No se encontró información para {selectedDenom}.
                                     </div>
                                 )}
                             </>
@@ -507,10 +616,11 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                         <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 font-mono text-cyan-300 break-all">
-                            GET {publicEndpointUrl}
+                            GET {lastRequestPath}
                         </div>
                         <input
                             type="password"
+                            autoComplete="off"
                             value={customApiKey}
                             onChange={(e) => setCustomApiKey(e.target.value)}
                             placeholder="Opcional: pegar bdm_live_... para probar Bearer real"
@@ -519,7 +629,7 @@ export default function ErpDemoClient({ currencies }: ErpDemoClientProps) {
                     </div>
 
                     <pre className="bg-slate-950 p-4 rounded-xl border border-slate-800 text-xs text-emerald-300 overflow-x-auto max-h-80">
-                        {JSON.stringify(payload, null, 2)}
+                        {JSON.stringify(techJsonPreview, null, 2)}
                     </pre>
                 </div>
             )}

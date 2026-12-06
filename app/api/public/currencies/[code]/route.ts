@@ -5,7 +5,10 @@ import {
     CORS_HEADERS,
     corsPreflightResponse,
 } from '@/lib/api-key';
-import { buildCurrencyBilletesPayload } from '@/lib/currencies-service';
+import {
+    buildCurrencyBilletesPayload,
+    buildCurrencySummaryPayload,
+} from '@/lib/currencies-service';
 
 const AUTH_CACHE_HEADERS = {
     ...CORS_HEADERS,
@@ -13,7 +16,7 @@ const AUTH_CACHE_HEADERS = {
     Vary: 'Authorization',
 };
 
-// GET /api/public/currencies/[code] — billetes vigentes por código de moneda ISO (ej. USD, EUR, BRL, ARS, UYU)
+// GET /api/public/currencies/[code] — billetes vigentes por código de moneda ISO (soporta ?summary=true y ?denominacion=...)
 export async function GET(request: Request, { params }: { params: { code: string } }) {
     try {
         const apiKey = await validateApiKey(request);
@@ -26,7 +29,22 @@ export async function GET(request: Request, { params }: { params: { code: string
         }
 
         const { searchParams } = new URL(request.url);
+        const summaryOnly = searchParams.get('summary') === 'true';
         const rawDenom = searchParams.get('denominacion') || '';
+
+        if (summaryOnly) {
+            const summary = await buildCurrencySummaryPayload(params.code);
+            if (!summary) {
+                return NextResponse.json(
+                    {
+                        error: `Código de moneda no soportado o sin billetes disponibles: ${params.code}`,
+                    },
+                    { status: 404, headers: CORS_HEADERS }
+                );
+            }
+            recordApiUsage(apiKey.empresaId, apiKey.id, `currencies:${summary.moneda}:summary`);
+            return NextResponse.json(summary, { headers: AUTH_CACHE_HEADERS });
+        }
 
         const payload = await buildCurrencyBilletesPayload(params.code, rawDenom);
         if (!payload) {

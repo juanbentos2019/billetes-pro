@@ -65,7 +65,12 @@ GET /api/public/currencies/{code}
 
 #### Parámetros
 - **Path param `code`** *(obligatorio)*: Código ISO 4217 de 3 letras, insensible a mayúsculas/minúsculas (`USD`, `usd`, `EUR`, `BRL`, `ARS`, `UYU`, `GBP`, `CHF`, `PYG`, `CLP`, etc.).
-- **Query param `denominacion`** *(opcional)*: Filtro parcial de denominación, insensible a mayúsculas y tildes. Ej.: `?denominacion=100`.
+- **Query param `summary=true`** *(opcional, recomendado para paso 1)*: Devuelve únicamente la lista liviana de denominaciones vigentes (sin URLs de imágenes), ideal para mostrar al cajero los botones disponibles y luego consultar solo el billete específico que seleccione.
+- **Query param `denominacion`** *(opcional, recomendado para paso 2)*: Filtra por la denominación exacta o valor facial solicitado (coincidencia precisa por palabra/número, por ejemplo `?denominacion=2000` o `?denominacion=2000%20guaranies` devuelve solo `2000`, sin mezclar `20000`).
+
+#### Ejemplo de flujo recomendado (en 2 pasos, mínimo consumo)
+1. El cajero elige `PYG` → el ERP consulta `/api/public/currencies/PYG?summary=true` (~350 bytes) y muestra los botones `2000 guaranies`, `5000 guaranies`, etc.
+2. El cajero hace clic solo en **`2000 guaranies`** → el ERP consulta `/api/public/currencies/PYG?denominacion=2000%20guaranies` y descarga únicamente la imagen de ese billete.
 
 #### Ejemplo de Request
 ```bash
