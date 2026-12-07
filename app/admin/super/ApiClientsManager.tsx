@@ -8,6 +8,10 @@ interface ApiKeyItem {
     label: string;
     keyPrefix: string;
     activo: boolean;
+    dailyLimit: number | null;
+    totalLimit: number | null;
+    usedToday: number;
+    usedTotal: number;
     lastUsedAt: string | null;
     createdAt: string;
 }
@@ -60,7 +64,14 @@ export default function ApiClientsManager() {
     const [creatingClient, setCreatingClient] = useState(false);
 
     const [keyLabels, setKeyLabels] = useState<Record<string, string>>({});
+    const [keyDailyLimits, setKeyDailyLimits] = useState<Record<string, string>>({});
+    const [keyTotalLimits, setKeyTotalLimits] = useState<Record<string, string>>({});
     const [creatingKeyFor, setCreatingKeyFor] = useState<string | null>(null);
+
+    const [editingLimitsFor, setEditingLimitsFor] = useState<string | null>(null);
+    const [editDailyValue, setEditDailyValue] = useState('');
+    const [editTotalValue, setEditTotalValue] = useState('');
+
     const [revealedToken, setRevealedToken] = useState<{
         clientName: string;
         label: string;
@@ -187,13 +198,26 @@ export default function ApiClientsManager() {
     };
 
     const handleCreateKey = async (client: ApiClientItem) => {
-        const label = (keyLabels[client.id] || '').trim() || 'Producción';
+        const label = (keyLabels[client.id] || '').trim();
+        if (!label) {
+            toast('Escribí un nombre o etiqueta para la nueva API Key.', 'warning');
+            return;
+        }
+
+        const rawDaily = (keyDailyLimits[client.id] || '').trim();
+        const rawTotal = (keyTotalLimits[client.id] || '').trim();
+
         setCreatingKeyFor(client.id);
         try {
             const res = await fetch('/api/admin/api-keys', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ empresaId: client.id, label }),
+                body: JSON.stringify({
+                    empresaId: client.id,
+                    label,
+                    dailyLimit: rawDaily ? Number(rawDaily) : null,
+                    totalLimit: rawTotal ? Number(rawTotal) : null,
+                }),
             });
             const data = await res.json();
             if (!res.ok) throw new Error(data.error || 'No se pudo generar la API Key');
@@ -204,12 +228,41 @@ export default function ApiClientsManager() {
                 token: data.rawToken,
             });
             setKeyLabels((prev) => ({ ...prev, [client.id]: '' }));
+            setKeyDailyLimits((prev) => ({ ...prev, [client.id]: '' }));
+            setKeyTotalLimits((prev) => ({ ...prev, [client.id]: '' }));
             toast('API Key generada. Copiala ahora porque no se vuelve a mostrar.', 'success');
             await fetchClients();
         } catch (err) {
             toast(err instanceof Error ? err.message : 'Error al generar clave', 'error');
         } finally {
             setCreatingKeyFor(null);
+        }
+    };
+
+    const startEditLimits = (k: ApiKeyItem) => {
+        setEditingLimitsFor(k.id);
+        setEditDailyValue(k.dailyLimit !== null ? String(k.dailyLimit) : '');
+        setEditTotalValue(k.totalLimit !== null ? String(k.totalLimit) : '');
+    };
+
+    const saveLimits = async (keyId: string) => {
+        try {
+            const res = await fetch(`/api/admin/api-keys/${keyId}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    dailyLimit: editDailyValue.trim() ? Number(editDailyValue.trim()) : null,
+                    totalLimit: editTotalValue.trim() ? Number(editTotalValue.trim()) : null,
+                }),
+            });
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.error || 'No se pudieron actualizar los límites');
+
+            toast('Límites actualizados', 'success');
+            setEditingLimitsFor(null);
+            await fetchClients();
+        } catch (err) {
+            toast(err instanceof Error ? err.message : 'Error al guardar límites', 'error');
         }
     };
 
@@ -266,7 +319,7 @@ export default function ApiClientsManager() {
                     <span>🔑</span> Clientes y API Keys
                 </h2>
                 <p className="text-sm text-slate-400 mt-1">
-                    Creá clientes para darles acceso a la API (<code className="text-cyan-400">/api/public/currencies/*</code>), emití o revocá claves <code className="text-cyan-400">bdm_live_...</code> y revisá sus llamadas registradas.
+                    Creá clientes para darles acceso a la API (<code className="text-cyan-400">/api/public/currencies/*</code>), definí cuántas llamadas permitís por clave y revisá sus consultas.
                 </p>
             </div>
 
@@ -411,10 +464,11 @@ export default function ApiClientsManager() {
                                 </div>
                             </div>
 
-                            {/* Crear clave para este cliente */}
-                            <div className="flex flex-col sm:flex-row gap-2">
+                            {/* Crear clave con límites configurables */}
+                            <div className="grid grid-cols-1 sm:grid-cols-12 gap-2">
                                 <input
                                     type="text"
+                                    autoComplete="off"
                                     value={keyLabels[client.id] || ''}
                                     onChange={(e) =>
                                         setKeyLabels((prev) => ({
@@ -422,14 +476,40 @@ export default function ApiClientsManager() {
                                             [client.id]: e.target.value,
                                         }))
                                     }
-                                    placeholder="Etiqueta de clave (ej: Producción, Sandbox, Sucursal 1)"
-                                    className="flex-1 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500"
+                                    placeholder="Etiqueta de clave (obligatorio, ej: Sandbox 10/día)"
+                                    className="sm:col-span-5 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500"
+                                />
+                                <input
+                                    type="number"
+                                    min="1"
+                                    value={keyDailyLimits[client.id] || ''}
+                                    onChange={(e) =>
+                                        setKeyDailyLimits((prev) => ({
+                                            ...prev,
+                                            [client.id]: e.target.value,
+                                        }))
+                                    }
+                                    placeholder="Límite diario (vacío = ilimitado)"
+                                    className="sm:col-span-3 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500"
+                                />
+                                <input
+                                    type="number"
+                                    min="1"
+                                    value={keyTotalLimits[client.id] || ''}
+                                    onChange={(e) =>
+                                        setKeyTotalLimits((prev) => ({
+                                            ...prev,
+                                            [client.id]: e.target.value,
+                                        }))
+                                    }
+                                    placeholder="Cupo total (vacío = ilimitado)"
+                                    className="sm:col-span-2 px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500"
                                 />
                                 <button
                                     type="button"
                                     disabled={creatingKeyFor === client.id}
                                     onClick={() => handleCreateKey(client)}
-                                    className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold transition"
+                                    className="sm:col-span-2 px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-xs font-bold transition"
                                 >
                                     {creatingKeyFor === client.id ? 'Generando...' : '+ Generar API Key'}
                                 </button>
@@ -445,47 +525,103 @@ export default function ApiClientsManager() {
                                     {client.apiKeys.map((k) => (
                                         <div
                                             key={k.id}
-                                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900 px-3.5 py-2.5 rounded-lg border border-slate-700/80 text-xs"
+                                            className="bg-slate-900 px-3.5 py-2.5 rounded-lg border border-slate-700/80 text-xs space-y-2"
                                         >
-                                            <div className="space-y-0.5">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-bold text-white">{k.label}</span>
-                                                    <code className="text-cyan-400 font-mono">
-                                                        {k.keyPrefix}
-                                                    </code>
-                                                    <span
-                                                        className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
-                                                            k.activo
-                                                                ? 'bg-emerald-500/20 text-emerald-300'
-                                                                : 'bg-slate-700 text-slate-400'
-                                                        }`}
-                                                    >
-                                                        {k.activo ? 'Activa' : 'Pausada'}
-                                                    </span>
+                                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                                <div className="space-y-1">
+                                                    <div className="flex flex-wrap items-center gap-2">
+                                                        <span className="font-bold text-white">{k.label}</span>
+                                                        <code className="text-cyan-400 font-mono">
+                                                            {k.keyPrefix}
+                                                        </code>
+                                                        <span
+                                                            className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                                                                k.activo
+                                                                    ? 'bg-emerald-500/20 text-emerald-300'
+                                                                    : 'bg-slate-700 text-slate-400'
+                                                            }`}
+                                                        >
+                                                            {k.activo ? 'Activa' : 'Pausada'}
+                                                        </span>
+                                                        <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">
+                                                            Hoy:{' '}
+                                                            <strong className="text-white">
+                                                                {k.usedToday}
+                                                                {k.dailyLimit !== null ? ` / ${k.dailyLimit}` : ' (sin límite)'}
+                                                            </strong>
+                                                        </span>
+                                                        {k.totalLimit !== null && (
+                                                            <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300">
+                                                                Cupo:{' '}
+                                                                <strong className="text-white">
+                                                                    {k.usedTotal} / {k.totalLimit}
+                                                                </strong>
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <p className="text-slate-500">
+                                                        Último uso:{' '}
+                                                        {k.lastUsedAt
+                                                            ? new Date(k.lastUsedAt).toLocaleString('es-UY')
+                                                            : 'Sin uso aún'}
+                                                    </p>
                                                 </div>
-                                                <p className="text-slate-500">
-                                                    Último uso:{' '}
-                                                    {k.lastUsedAt
-                                                        ? new Date(k.lastUsedAt).toLocaleString('es-UY')
-                                                        : 'Sin uso aún'}
-                                                </p>
+                                                <div className="flex flex-wrap gap-2">
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            editingLimitsFor === k.id
+                                                                ? setEditingLimitsFor(null)
+                                                                : startEditLimits(k)
+                                                        }
+                                                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-600 font-semibold transition"
+                                                    >
+                                                        {editingLimitsFor === k.id ? 'Cancelar' : 'Editar límites'}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleToggleKey(k)}
+                                                        className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold transition"
+                                                    >
+                                                        {k.activo ? 'Pausar' : 'Activar'}
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDeleteKey(k)}
+                                                        className="px-2.5 py-1 rounded bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 font-semibold transition"
+                                                    >
+                                                        Revocar
+                                                    </button>
+                                                </div>
                                             </div>
-                                            <div className="flex gap-2">
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleToggleKey(k)}
-                                                    className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold transition"
-                                                >
-                                                    {k.activo ? 'Pausar' : 'Activar'}
-                                                </button>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => handleDeleteKey(k)}
-                                                    className="px-2.5 py-1 rounded bg-red-600/20 hover:bg-red-600 text-red-300 hover:text-white border border-red-500/40 font-semibold transition"
-                                                >
-                                                    Revocar
-                                                </button>
-                                            </div>
+
+                                            {editingLimitsFor === k.id && (
+                                                <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        value={editDailyValue}
+                                                        onChange={(e) => setEditDailyValue(e.target.value)}
+                                                        placeholder="Límite diario (vacío = ilimitado)"
+                                                        className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white text-xs w-48"
+                                                    />
+                                                    <input
+                                                        type="number"
+                                                        min="1"
+                                                        value={editTotalValue}
+                                                        onChange={(e) => setEditTotalValue(e.target.value)}
+                                                        placeholder="Cupo total (vacío = ilimitado)"
+                                                        className="px-2.5 py-1.5 rounded bg-slate-950 border border-slate-700 text-white text-xs w-48"
+                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => saveLimits(k.id)}
+                                                        className="px-3 py-1.5 rounded bg-cyan-600 hover:bg-cyan-500 text-white font-bold text-xs transition"
+                                                    >
+                                                        Guardar límites
+                                                    </button>
+                                                </div>
+                                            )}
                                         </div>
                                     ))}
                                 </div>

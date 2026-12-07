@@ -5,7 +5,7 @@ import prisma from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-// GET /api/admin/api-clients — lista clientes de la API con sus claves y consumo total
+// GET /api/admin/api-clients — lista clientes de la API con sus claves, límites y consumo
 export async function GET() {
     try {
         const session = await getServerSession(authOptions);
@@ -16,9 +16,10 @@ export async function GET() {
             return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
         }
 
+        const today = new Date().toISOString().slice(0, 10);
         const thirtyDaysAgo = new Date(Date.now() - 30 * 86400 * 1000).toISOString().slice(0, 10);
 
-        const [clientes, usageTotals, usage30d] = await Promise.all([
+        const [clientes, usageTotals, usage30d, keyTodayUsage, keyTotalUsage] = await Promise.all([
             prisma.empresa.findMany({
                 orderBy: { createdAt: 'desc' },
                 select: {
@@ -34,6 +35,8 @@ export async function GET() {
                             label: true,
                             keyPrefix: true,
                             activo: true,
+                            dailyLimit: true,
+                            totalLimit: true,
                             lastUsedAt: true,
                             createdAt: true,
                         },
@@ -49,15 +52,31 @@ export async function GET() {
                 where: { date: { gte: thirtyDaysAgo } },
                 _sum: { count: true },
             }),
+            prisma.apiUsageDaily.groupBy({
+                by: ['apiKeyId'],
+                where: { date: today },
+                _sum: { count: true },
+            }),
+            prisma.apiUsageDaily.groupBy({
+                by: ['apiKeyId'],
+                _sum: { count: true },
+            }),
         ]);
 
         const totalMap = new Map(usageTotals.map((u) => [u.empresaId, u._sum.count ?? 0]));
         const monthMap = new Map(usage30d.map((u) => [u.empresaId, u._sum.count ?? 0]));
+        const keyTodayMap = new Map(keyTodayUsage.map((u) => [u.apiKeyId, u._sum.count ?? 0]));
+        const keyTotalMap = new Map(keyTotalUsage.map((u) => [u.apiKeyId, u._sum.count ?? 0]));
 
         const enriched = clientes.map((c) => ({
             ...c,
             totalCalls: totalMap.get(c.id) ?? 0,
             calls30d: monthMap.get(c.id) ?? 0,
+            apiKeys: c.apiKeys.map((k) => ({
+                ...k,
+                usedToday: keyTodayMap.get(k.id) ?? 0,
+                usedTotal: keyTotalMap.get(k.id) ?? 0,
+            })),
         }));
 
         return NextResponse.json(enriched);

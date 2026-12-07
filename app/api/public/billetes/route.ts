@@ -1,18 +1,13 @@
 import { NextResponse } from 'next/server';
 import { todosLosBilletes } from '@/lib/billetes-data/index';
-import { validateApiKey, recordApiUsage, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
+import { authenticateApiRequest, recordApiUsage, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
 
 // GET /api/public/billetes — lista de todos los países disponibles
 export async function GET(request: Request) {
     try {
-        const apiKey = await validateApiKey(request);
-
-        if (!apiKey) {
-            return NextResponse.json(
-                { error: 'Unauthorized. Provide a valid Bearer API key.' },
-                { status: 401, headers: CORS_HEADERS }
-            );
-        }
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+        const { apiKey } = auth;
 
         const paises = Object.keys(todosLosBilletes).map((pais) => ({
             pais,

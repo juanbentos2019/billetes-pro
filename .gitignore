@@ -34,4 +34,5 @@ next-env.d.ts
 
 # images
 /public/billetes
+/prueba de api/
 .env

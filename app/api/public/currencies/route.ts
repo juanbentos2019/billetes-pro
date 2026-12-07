@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import {
-    validateApiKey,
+    authenticateApiRequest,
     recordApiUsage,
     CORS_HEADERS,
     corsPreflightResponse,
@@ -16,14 +16,9 @@ const AUTH_CACHE_HEADERS = {
 // GET /api/public/currencies — lista todos los códigos de moneda ISO disponibles (opcional ?q=)
 export async function GET(request: Request) {
     try {
-        const apiKey = await validateApiKey(request);
-
-        if (!apiKey) {
-            return NextResponse.json(
-                { error: 'Unauthorized. Provide a valid Bearer API key.' },
-                { status: 401, headers: CORS_HEADERS }
-            );
-        }
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+        const { apiKey } = auth;
 
         const { searchParams } = new URL(request.url);
         const rawQuery = searchParams.get('q') || '';

@@ -167,6 +167,8 @@ model ApiKey {
   keyHash    String    @unique // SHA-256 del token real (nunca se guarda plain)
   keyPrefix  String    // Primeros chars del token para identificación visual
   activo     Boolean   @default(true)
+  dailyLimit Int?      // Máximo de llamadas por día (null = ilimitado)
+  totalLimit Int?      // Cupo máximo total de llamadas (null = ilimitado)
   lastUsedAt DateTime?
 
   empresaId String

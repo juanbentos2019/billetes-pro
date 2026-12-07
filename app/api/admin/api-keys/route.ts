@@ -6,6 +6,15 @@ import crypto from 'crypto';
 
 export const dynamic = 'force-dynamic';
 
+function parseOptionalLimit(value: unknown): number | null {
+    if (value === null || value === undefined || value === '') return null;
+    const num = Number(value);
+    if (!Number.isInteger(num) || num < 1) {
+        throw new Error('Los límites deben ser números enteros mayores o iguales a 1.');
+    }
+    return num;
+}
+
 // GET /api/admin/api-keys?empresaId=... — lista claves (SUPER_MASTER)
 export async function GET(req: Request) {
     try {
@@ -27,6 +36,8 @@ export async function GET(req: Request) {
                 label: true,
                 keyPrefix: true,
                 activo: true,
+                dailyLimit: true,
+                totalLimit: true,
                 lastUsedAt: true,
                 createdAt: true,
                 empresaId: true,
@@ -41,7 +52,7 @@ export async function GET(req: Request) {
     }
 }
 
-// POST /api/admin/api-keys — genera una nueva API key para un cliente (devuelve el token en claro UNA SOLA VEZ)
+// POST /api/admin/api-keys — genera una nueva API key con límites opcionales
 export async function POST(req: Request) {
     try {
         const session = await getServerSession(authOptions);
@@ -69,6 +80,18 @@ export async function POST(req: Request) {
             );
         }
 
+        let dailyLimit: number | null = null;
+        let totalLimit: number | null = null;
+        try {
+            dailyLimit = parseOptionalLimit(body?.dailyLimit);
+            totalLimit = parseOptionalLimit(body?.totalLimit);
+        } catch (err) {
+            return NextResponse.json(
+                { error: err instanceof Error ? err.message : 'Límite inválido' },
+                { status: 400 }
+            );
+        }
+
         const cliente = await prisma.empresa.findUnique({ where: { id: empresaId } });
         if (!cliente) {
             return NextResponse.json({ error: 'Cliente no encontrado.' }, { status: 404 });
@@ -83,6 +106,8 @@ export async function POST(req: Request) {
                 label,
                 keyHash,
                 keyPrefix,
+                dailyLimit,
+                totalLimit,
                 empresaId,
             },
             select: {
@@ -90,6 +115,8 @@ export async function POST(req: Request) {
                 label: true,
                 keyPrefix: true,
                 activo: true,
+                dailyLimit: true,
+                totalLimit: true,
                 lastUsedAt: true,
                 createdAt: true,
                 empresaId: true,

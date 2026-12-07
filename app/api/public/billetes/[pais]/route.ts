@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { validateApiKey, recordApiUsage, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
+import { authenticateApiRequest, recordApiUsage, CORS_HEADERS, corsPreflightResponse } from '@/lib/api-key';
 import { resolvePaisKey, getBilletesForPais } from '@/lib/billetes-service';
 
 const AUTH_CACHE_HEADERS = {
@@ -11,13 +11,9 @@ const AUTH_CACHE_HEADERS = {
 // GET /api/public/billetes/[pais]
 export async function GET(request: Request, { params }: { params: { pais: string } }) {
     try {
-        const apiKey = await validateApiKey(request);
-        if (!apiKey) {
-            return NextResponse.json(
-                { error: 'Unauthorized. Provide a valid Bearer API key.' },
-                { status: 401, headers: CORS_HEADERS }
-            );
-        }
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+        const { apiKey } = auth;
 
         const paisKey = resolvePaisKey(params.pais);
         if (!paisKey) {

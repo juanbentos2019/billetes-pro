@@ -24,18 +24,81 @@ export async function validateApiKey(request: Request) {
 
     const apiKey = await prisma.apiKey.findUnique({
         where: { keyHash },
-        include: { empresa: { select: { activo: true, fechaVencimiento: true } } }
+        include: { empresa: { select: { activo: true, fechaVencimiento: true } } },
     });
 
     if (!apiKey || !apiKey.activo) return null;
     if (!apiKey.empresa.activo) return null;
-    if (apiKey.empresa.fechaVencimiento && new Date(apiKey.empresa.fechaVencimiento) < new Date()) return null;
+    if (apiKey.empresa.fechaVencimiento && new Date(apiKey.empresa.fechaVencimiento) < new Date()) {
+        return null;
+    }
+
+    return apiKey;
+}
+
+export type ValidatedApiKey = NonNullable<Awaited<ReturnType<typeof validateApiKey>>>;
+
+/**
+ * Valida Bearer token + estado de empresa + límites diario y total de la API Key.
+ */
+export async function authenticateApiRequest(
+    request: Request
+): Promise<{ ok: true; apiKey: ValidatedApiKey } | { ok: false; response: NextResponse }> {
+    const apiKey = await validateApiKey(request);
+    if (!apiKey) {
+        return {
+            ok: false,
+            response: NextResponse.json(
+                { error: 'Unauthorized. Provide a valid Bearer API key.' },
+                { status: 401, headers: CORS_HEADERS }
+            ),
+        };
+    }
+
+    if (apiKey.dailyLimit !== null) {
+        const today = new Date().toISOString().slice(0, 10);
+        const agg = await prisma.apiUsageDaily.aggregate({
+            where: { apiKeyId: apiKey.id, date: today },
+            _sum: { count: true },
+        });
+        const usedToday = agg._sum.count ?? 0;
+        if (usedToday >= apiKey.dailyLimit) {
+            return {
+                ok: false,
+                response: NextResponse.json(
+                    {
+                        error: `Límite diario alcanzado para esta API Key (${usedToday}/${apiKey.dailyLimit} llamadas hoy).`,
+                    },
+                    { status: 429, headers: CORS_HEADERS }
+                ),
+            };
+        }
+    }
+
+    if (apiKey.totalLimit !== null) {
+        const aggTotal = await prisma.apiUsageDaily.aggregate({
+            where: { apiKeyId: apiKey.id },
+            _sum: { count: true },
+        });
+        const usedTotal = aggTotal._sum.count ?? 0;
+        if (usedTotal >= apiKey.totalLimit) {
+            return {
+                ok: false,
+                response: NextResponse.json(
+                    {
+                        error: `Cupo total alcanzado para esta API Key (${usedTotal}/${apiKey.totalLimit} llamadas).`,
+                    },
+                    { status: 429, headers: CORS_HEADERS }
+                ),
+            };
+        }
+    }
 
     prisma.apiKey
         .update({ where: { id: apiKey.id }, data: { lastUsedAt: new Date() } })
         .catch(() => {});
 
-    return apiKey;
+    return { ok: true, apiKey };
 }
 
 /**
